@@ -410,18 +410,18 @@ body.workspace-open .sw-compact-search label{margin-bottom:4px;line-height:1.25}
 body.workspace-open :is(.sw-compact-search,.order-controls,.stock-search-area) :is(input:not([type=range]),select){height:auto;min-height:max(30px,calc(32px * var(--sw-button,1)));padding:calc(5px * var(--sw-button,1)) 9px;border-radius:5px;line-height:1.3;font-size:calc(14px * var(--sw-body,1));min-width:0}
 body.workspace-open .sw-compact-search :is(.search-row,.simple-search-row,.payment-toolbar){gap:5px;align-items:center;margin-bottom:0}
 body.workspace-open .sw-compact-search :is(.search-row,.simple-search-row,.payment-toolbar) button{width:auto;min-width:0;height:auto;min-height:max(30px,calc(32px * var(--sw-button,1)));padding:calc(5px * var(--sw-button,1)) 10px;white-space:nowrap;border-radius:5px;font-size:calc(13px * var(--sw-body,1));margin:0}
-#productScreen .sw-compact-search{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr);align-items:start;gap:4px 12px;max-width:1050px}
+#productScreen .sw-compact-search{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start;gap:4px 12px;width:100%;max-width:none}
 #productStatus{grid-column:1/-1;margin:0}
 #customerOptions{top:calc(1.25em + 4px + max(30px,calc(32px * var(--sw-button,1))));}
 #selectedCustomer{margin-top:3px;min-height:0;line-height:1.35}
 #scannerMessage:empty{display:none}#scannerMessage{margin-top:4px}
-#simpleProductScreen .sw-compact-search,#paymentScreen .sw-compact-search{max-width:1050px}
+#simpleProductScreen .sw-compact-search,#paymentScreen .sw-compact-search{width:100%;max-width:none}
 .sw-compact-search :is(.simple-info-area,.payment-info){margin:5px 0 0;gap:6px;line-height:1.3}
 .sw-compact-search :is(.status-message,.payment-status){margin-top:4px;line-height:1.35}
-#orderScreen .order-controls{gap:6px;margin-bottom:8px;max-width:1150px}
+#orderScreen .order-controls{gap:6px;margin-bottom:8px;width:100%;max-width:none}
 #orderScreen .order-tabs{margin-bottom:8px}
 #stockScreen .stock-search-area{margin:0}
-#stockScreen .stock-toolbar{margin-bottom:8px;gap:6px}
+#stockScreen .stock-toolbar{margin-bottom:8px;gap:6px;width:100%;max-width:none}
 @media(max-width:800px){
  #productScreen .sw-compact-search{grid-template-columns:minmax(0,1fr);gap:5px}
  body.workspace-open :is(.sw-compact-search,.order-controls,.stock-search-area) :is(input:not([type=range]),select){font-size:max(16px,calc(14px * var(--sw-body,1)));min-height:max(36px,calc(34px * var(--sw-button,1)))}
@@ -429,6 +429,26 @@ body.workspace-open .sw-compact-search :is(.search-row,.simple-search-row,.payme
  #customerOptions{top:calc(1.25em + 4px + max(36px,calc(34px * var(--sw-button,1))));}
  body.workspace-open .sw-compact-search{padding:calc(6px * var(--sw-box,1)) calc(7px * var(--sw-box,1))}
  #productScreen .sw-compact-search .camera-button{flex:none}
+}
+</style>
+<style id="sw-sales-subnav-css">
+/* Sales navigation: desktop accordion, mobile secondary rail. */
+#swSalesSubnav[hidden]{display:none!important}
+#swSalesSubnav{display:flex;flex-direction:column;gap:2px;padding:3px 0 4px 20px;min-width:0}
+#swSalesSubnav button{border:0;background:transparent;color:#526174;min-height:32px;text-align:left;padding:7px 10px;font-size:calc(12px * var(--sw-menu,1));font-weight:600;border-radius:5px;line-height:1.3;cursor:pointer;min-width:0}
+#swSalesSubnav button:hover,#swSalesSubnav button[aria-current=page]{background:#e5eef8;color:#284f79}
+#swSalesSubnav button[aria-current=page]{font-weight:800;box-shadow:inset 2px 0 #527da9}
+#swSalesSubnav .sw-sub-short{display:none}
+#workspaceNav [data-page=sales] .sw-sales-chevron{margin-left:auto;font-size:12px;line-height:1}
+@media(min-width:801px) and (max-width:1099px){#swSalesSubnav{padding:2px 0}#swSalesSubnav button{text-align:center;padding:6px 2px}#swSalesSubnav .sw-sub-long{display:none}#swSalesSubnav .sw-sub-short{display:inline}}
+@media(max-width:800px){
+ :root{--sw-sales-sub: max(36px,calc(36px * var(--sw-menu,1)))}
+ #workspaceNav [data-page=sales] .sw-sales-chevron{display:none}
+ #swSalesSubnav{position:absolute;left:0;right:0;bottom:100%;height:var(--sw-sales-sub);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:2px;padding:2px 4px;background:#f4f8fc;border-top:1px solid #dce3eb;border-bottom:1px solid #dce3eb}
+ #swSalesSubnav button{text-align:center;min-height:0;padding:2px 0;font-size:calc(11px * var(--sw-menu,1));white-space:normal;line-height:1.2}
+ #swSalesSubnav .sw-sub-long{display:none}#swSalesSubnav .sw-sub-short{display:inline}
+ #swSalesSubnav button[aria-current=page]{box-shadow:inset 0 -2px #527da9}
+ body.workspace-open.sw-sales-sub-visible #salesScreen{bottom:calc(var(--sw-bottom) + var(--sw-sales-sub));}
 }
 </style>
 </head>
@@ -444,6 +464,7 @@ body.workspace-open .sw-compact-search :is(.search-row,.simple-search-row,.payme
   <button type="button" class="sw-nav-button" data-page="simpleProduct" aria-label="상품조회"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM7 8v8M10 8v8M14 8v8M17 8v8"/></svg><span class="sw-nav-long">상품조회</span><span class="sw-nav-short" aria-hidden="true">상품조회</span></button>
   <button type="button" class="sw-nav-button" data-page="payment" aria-label="거래처 입금내역"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3M14 15h3"/></svg><span class="sw-nav-long">거래처 입금내역</span><span class="sw-nav-short" aria-hidden="true">입금내역</span></button>
   <button type="button" class="sw-nav-button" data-page="sales" aria-label="매출 현황"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h17M8 16v-5M13 16V7M18 16V4"/></svg><span class="sw-nav-long">매출 현황</span><span class="sw-nav-short" aria-hidden="true">매출현황</span></button>
+ <div id="swSalesSubnav" aria-label="매출 현황 세부 메뉴" hidden><button type="button" data-sales-tab="overview"><span class="sw-sub-long">종합 현황</span><span class="sw-sub-short">종합</span></button><button type="button" data-sales-tab="regionSales"><span class="sw-sub-long">지역별 매출</span><span class="sw-sub-short">지역별</span></button><button type="button" data-sales-tab="period"><span class="sw-sub-long">기간별 매출</span><span class="sw-sub-short">기간별</span></button><button type="button" data-sales-tab="customer"><span class="sw-sub-long">거래처별 매출</span><span class="sw-sub-short">거래처</span></button><button type="button" data-sales-tab="supplier"><span class="sw-sub-long">매입사별 매출</span><span class="sw-sub-short">매입사</span></button></div>
  </div>
 </nav>
 <div class="container">
@@ -892,7 +913,7 @@ function searchSimpleProducts() {
 }
 
 document.getElementById("simpleSearchInput").addEventListener("keydown",event => {
- if (event.key === "Enter") searchSimpleProducts();
+ if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) { event.preventDefault(); searchSimpleProducts(); }
 });
 
 function formatSimplePrice(value) {
@@ -1139,10 +1160,22 @@ document.addEventListener("click",function(event) {
   customerOptions.style.display = "none";
  }
 });
+function getMatchingCustomers(keyword) {
+ const search = normalizeText(keyword);
+ return customers.filter(customer => normalizeText(customer.name).includes(search));
+}
+customerInput.addEventListener("keydown",function(event) {
+ if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
+ event.preventDefault();
+ if (!normalizeText(this.value)) return;
+ const first = getMatchingCustomers(this.value)[0];
+ if (!first) return;
+ selectCustomer(first);
+ document.getElementById("searchInput").focus();
+});
 function renderCustomerOptions(keyword) {
  customerOptions.innerHTML = "";
- const search = normalizeText(keyword);
- const matches = customers.filter(customer => normalizeText(customer.name).includes(search));
+ const matches = getMatchingCustomers(keyword);
  if (matches.length === 0) {
   const empty = document.createElement("div");
   empty.className = "customer-option";
@@ -1194,7 +1227,7 @@ function searchProducts() {
  renderProductResults(results);
 }
 document.getElementById("searchInput").addEventListener("keydown",e => {
- if (e.key === "Enter") searchProducts();
+ if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); searchProducts(); }
 });
 function renderProductResults(results) {
  const desktop = document.getElementById("desktopResults");
@@ -2132,6 +2165,7 @@ function setWorkspaceNavigation(page) {
  nav.hidden = !visible;
  document.body.classList.toggle("workspace-open",visible);
  window.swMountDisplay?.(page);
+ window.swSalesNavigationPage?.(page);
  nav.querySelectorAll("[data-page]").forEach(button => {
   if (button.dataset.page === page) button.setAttribute("aria-current","page");
   else button.removeAttribute("aria-current");
@@ -2287,6 +2321,26 @@ setInterval(function() {
  const salesHeader=document.querySelector('body>.header');if(salesHeader){const refresh=salesHeader.querySelector('.refresh');salesHeader.insertBefore(trigger,refresh||null);}
  const filter=document.getElementById('swFilterOverlay'),filterButton=document.getElementById('swFilterButton');if(filter&&filterButton){bindOverlay(filter);filterButton.onclick=()=>open(filter,filterButton);const applyBtn=document.getElementById('swFilterApply');applyBtn.onclick=()=>{const v=id=>+document.getElementById(id).value;if(v('startYear')*12+v('startMonth')>v('endYear')*12+v('endMonth')){alert('시작 기간이 종료 기간보다 늦습니다.');return;}applyFilters();close();};}
  updateControls();
+})();
+</script>
+
+<script id="sw-sales-subnav-script">
+(()=>{
+ const frame=document.getElementById('salesFrame'),sub=document.getElementById('swSalesSubnav'),sales=document.querySelector('#workspaceNav [data-page="sales"]');
+ const allowed=new Set(['overview','regionSales','period','customer','supplier']);
+ const narrow=()=>matchMedia('(max-width:800px)').matches;
+ let page='menu',expanded=true,ready=false,selected='overview';
+ const arrow=document.createElement('span');arrow.className='sw-sales-chevron';arrow.setAttribute('aria-hidden','true');sales.append(arrow);
+ sales.setAttribute('aria-controls',sub.id);
+ function render(){const show=page==='sales'&&ready&&(narrow()||expanded);sub.hidden=!show;document.body.classList.toggle('sw-sales-sub-visible',show);sales.setAttribute('aria-expanded',String(show));arrow.textContent=show?'▴':'▾';sub.querySelectorAll('button').forEach(b=>{if(b.dataset.salesTab===selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
+ function connect(){try{const doc=frame.contentDocument,win=frame.contentWindow;if(!doc||typeof win.swSelectSalesTab!=='function'){ready=false;render();return;}ready=true;selected=doc.querySelector('.nav button.active')?.dataset.tab||'overview';doc.documentElement.classList.add('sw-parent-sales-nav');render();}catch(e){ready=false;render();}}
+ window.swSalesNavigationPage=p=>{page=p;expanded=p==='sales';if(p==='sales')connect();render();};
+ window.swSalesChildReady=()=>connect();
+ window.swSalesChildSelected=tab=>{if(allowed.has(tab)){selected=tab;render();}};
+ frame.addEventListener('load',connect);
+ sales.addEventListener('click',()=>{if(page==='sales'&&ready&&!narrow()){expanded=!expanded;render();}});
+ sub.addEventListener('click',e=>{const b=e.target.closest('[data-sales-tab]');if(!b||!allowed.has(b.dataset.salesTab)||page!=='sales')return;try{if(frame.contentWindow.swSelectSalesTab(b.dataset.salesTab)){selected=b.dataset.salesTab;render();}}catch(e){ready=false;render();}});
+ window.addEventListener('resize',render);render();
 })();
 </script>
 </body>
