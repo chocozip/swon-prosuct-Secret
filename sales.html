@@ -347,6 +347,249 @@ html.sw-parent-sales-nav.sw-embedded .nav{display:none!important;margin:0!import
  #customerCards .dense-line{min-width:0;flex-wrap:wrap}#customerCards .dense-name{white-space:normal;overflow-wrap:anywhere;flex:1;min-width:90px}#customerCards .dense-line strong{white-space:normal;overflow-wrap:anywhere;text-align:right}
 }
 </style>
+<style id="sw-redesign">
+/* =====================================================================
+   SW 매출 현황 · 디자인 레이어 (sales.html 용)
+   붙이는 위치: sales.html 의 head 가 끝나기 바로 앞 (기존 스타일 블록들보다 뒤)
+   새 style 블록(id="sw-redesign")을 하나 만들어 이 내용을 통째로 넣으세요.
+   JS·구조는 건드리지 않고, 색·서체·모양만 덮어씁니다.
+   그래프 색은 CSS로 바꿀 수 없어서, 전달 메시지의 '그래프 색 바꾸기'를 따라 주세요.
+   ===================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap");
+
+:root{
+ --k-ink:#1b2540;
+ --k-ink2:#3b4766;
+ --k-text:#232b3d;
+ --k-muted:#667085;
+ --k-paper:#eef1f5;
+ --k-paper2:#e6e9ef;
+ --k-line:#dde1e8;
+ --k-line2:#c7cdd8;
+ --k-hl:#ffe45c;
+ --k-hl-soft:#fff6c2;
+ --k-hl-edge:#e6d46a;
+ --k-pos:#11693f;
+ --k-warn:#a8560d;
+ --k-sub:#aeb8d0;
+ --k-font:"IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+
+ /* 기존 변수도 같은 색 체계로 */
+ --accent:#1b2540;
+ --ink:#232b3d;
+ --muted:#667085;
+ --surface:#eef1f5;
+ --border:#dde1e8;
+ --sales:#1b2540;
+ --collection:#11693f;
+ --unpaid:#a8560d;
+ --customer:#1b2540;
+}
+
+/* ---------- 바탕 · 서체 ---------- */
+html,body{background:var(--k-paper)}
+body{
+ color:var(--k-text);
+ font-family:var(--k-font);
+ font-variant-numeric:tabular-nums;
+ -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{color:var(--k-ink);letter-spacing:-.02em}
+
+/* ---------- 머리글 ---------- */
+.header{background:#fff;border-bottom:1px solid var(--k-line)}
+.brand-mark{background:var(--k-ink);color:#fff;border-radius:4px}
+.header .refresh{color:var(--k-ink);border:1px solid var(--k-line2);background:#fff}
+.header .refresh:hover{background:var(--k-hl-soft);border-color:var(--k-ink)}
+
+/* ---------- 왼쪽 메뉴 (단독으로 열었을 때) ---------- */
+html:not(.sw-embedded) .nav{background:var(--k-ink);border-color:transparent}
+html:not(.sw-embedded) .nav:before{color:#fff}
+html:not(.sw-embedded) .nav button{color:#c5cde0}
+html:not(.sw-embedded) .nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+html:not(.sw-embedded) .nav button.active{
+ background:var(--k-hl);
+ color:var(--k-ink);
+ box-shadow:none;
+ font-weight:700;
+}
+html:not(.sw-embedded) .nav button:focus-visible{outline-color:var(--k-hl)}
+
+/* 메인 화면 안에 들어갔을 때 임시 가로 메뉴 (연결이 안 될 때만 보임) */
+html.sw-embedded .nav button.active{
+ background:var(--k-hl-soft)!important;
+ color:var(--k-ink)!important;
+ box-shadow:inset 0 -3px var(--k-ink)!important;
+}
+
+/* ---------- 기간 선택 ---------- */
+.quick-period button{border-radius:6px;color:var(--k-ink2);border-color:var(--k-line2)}
+.quick-period button:hover,
+.quick-period button:focus-visible{background:var(--k-hl-soft);border-color:var(--k-ink)}
+.quick-period button.active,
+.btn{background:var(--k-ink);border-color:var(--k-ink);color:#fff}
+.quick-period button.active:hover,
+.btn:hover{background:var(--k-ink2)}
+.filter-box .sw-date-trigger{
+ color:var(--k-ink);
+ background:#fff;
+ border:1px solid var(--k-line2);
+}
+.filter-box .sw-date-trigger:hover{background:var(--k-hl-soft);border-color:var(--k-ink)}
+.sw-date-trigger::before,
+.sw-date-trigger::after{color:var(--k-ink2)}
+.period-caption{color:var(--k-ink)}
+
+/* ---------- 상단 숫자 카드 ---------- */
+.kpis>.kpi,
+.kpis>.kpi.green,
+.kpis>.kpi.orange{
+ background:#fff;
+ border:1px solid var(--k-line);
+ border-radius:8px;
+}
+.kpis>.kpi:first-child{background:var(--k-ink);border-color:var(--k-ink)}
+.kpis>.kpi:first-child .label{color:var(--k-sub)}
+.kpis>.kpi:first-child .value{color:#fff}
+.kpis>.kpi:first-child .hint{color:var(--k-hl)}
+
+/* 매입사 탭의 카드 */
+.supplier-analysis .kpi:first-child,
+#supplier .supplier-mobile-total{
+ background:var(--k-ink);
+ border-color:var(--k-ink);
+ color:#fff;
+ box-shadow:none;
+}
+.supplier-analysis .kpi:first-child .label,
+#supplier .supplier-mobile-total .label{color:var(--k-sub)}
+.supplier-analysis .kpi:first-child .value,
+#supplier .supplier-mobile-total .value{color:#fff}
+.supplier-analysis .kpi:first-child .hint,
+#supplier .supplier-mobile-total .hint{color:var(--k-hl)}
+.supplier-analysis .kpi:not(:first-child){background:#fff}
+
+/* ---------- 연도 비교 카드: 가장 최근 해만 형광펜 ---------- */
+.summary-card{background:#fff;border:1px solid var(--k-line)}
+.summary-card:last-child{background:var(--k-hl-soft);border-color:var(--k-hl-edge)}
+.up,td.up{color:#087a55!important}
+.down,td.down{color:#b42318!important}
+
+/* ---------- 요약 칸 ---------- */
+.mini-metrics>div,
+.region-analysis>div,
+.insight-grid>div{
+ background:#f4f6f9;
+ border:1px solid var(--k-line);
+ border-radius:6px;
+}
+.mini-metrics>div:first-child{background:var(--k-hl-soft);border-color:var(--k-hl-edge)}
+.mini-metrics>div:first-child b{color:var(--k-ink)}
+
+/* ---------- 선택한 항목 안내 막대 ---------- */
+.selection-banner{
+ background:var(--k-ink);
+ border-color:var(--k-ink);
+ color:#fff;
+}
+.selection-banner h3{color:#fff}
+.selection-banner>div{color:var(--k-sub)}
+
+/* ---------- 표 ---------- */
+th,
+.compact-table th{
+ background:#eceff4;
+ color:var(--k-ink2);
+ border-bottom:2px solid var(--k-ink);
+}
+td.amount,.amount{color:var(--k-ink)}
+.clickable:hover,
+.suggestions div:hover{background:var(--k-hl-soft)}
+
+/* 선택된 행·카드 = 형광펜 */
+.region-pair tr.selected,
+.person-detail-pair tr.selected,
+.customer-list tr.selected,
+.customer-detail tr.selected,
+#regionSales tr.selected{background:var(--k-hl-soft)}
+.selected td:first-child{box-shadow:inset 3px 0 var(--k-ink)}
+.dense-card.selected,
+.customer-list .dense-card.selected,
+.customer-detail .dense-card.selected,
+.supplier-rank button.selected{
+ background:var(--k-hl-soft);
+ border-color:var(--k-ink);
+}
+.dense-line strong,
+.dense-card .dense-line strong,
+#supplier .supplier-rank .rank-line>strong{color:var(--k-ink)}
+.dense-sub .due{color:var(--k-warn)}
+
+/* ---------- 매입사·지역 목록 ---------- */
+.rank-track{background:#e3e7ee}
+.rank-track span{background:var(--k-ink)}
+.all-supplier,
+#regionSales .rs-all,
+#supplier .supplier-mobile-back,
+#supplier .supplier-extra-toggle{
+ background:var(--k-hl-soft);
+ color:var(--k-ink);
+ border:1px solid var(--k-hl-edge);
+ border-radius:6px;
+}
+.supplier-legend button{background:#f4f6f9}
+
+/* ---------- 입력 · 포커스 ---------- */
+.field input,
+.field select,
+.sub-title select,
+.detail-search{
+ border:1px solid var(--k-line2);
+ border-radius:6px;
+}
+.field input:focus,
+.field select:focus,
+.detail-search:focus{
+ outline:none;
+ border-color:var(--k-ink);
+ box-shadow:0 0 0 3px rgba(255,228,92,.6);
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.dense-card:focus-visible{outline:2px solid var(--k-ink);outline-offset:2px}
+
+/* ---------- 화면 설정 / 필터 / 상세 시트 ---------- */
+.sw-display-trigger,
+.sw-filter-trigger,
+.sw-customer-filter-btn,
+.sw-md-close,
+.sw-md-trigger{
+ color:var(--k-ink);
+ background:#fff;
+ border:1px solid var(--k-line2);
+}
+.sw-display-trigger:hover,
+.sw-filter-trigger:hover,
+.sw-customer-filter-btn:hover,
+.sw-md-trigger:hover{background:var(--k-hl-soft);border-color:var(--k-ink)}
+.sw-dialog{border-radius:10px}
+.sw-dialog .sw-dialog-btn{color:var(--k-ink);background:#fff;border:1px solid var(--k-line2)}
+.sw-accordion[open] summary{background:var(--k-hl-soft)}
+.sw-accordion summary::after{color:var(--k-ink)}
+.sw-setting-row output{color:var(--k-ink)}
+.sw-setting-row input,
+.sw-sort-options input{accent-color:var(--k-ink)}
+.sw-dialog :focus-visible,
+.sw-display-trigger:focus-visible,
+.sw-filter-trigger:focus-visible{outline:2px solid var(--k-ink);outline-offset:2px}
+.sw-customer-filter-summary,
+.sw-customer-count{color:var(--k-muted)}
+
+/* 열 너비 조절 손잡이 */
+.sw-resize-header :is(.sw-col-handle,.sw-col-reset):hover{background:var(--k-hl-soft);color:var(--k-ink)}
+</style>
 </head>
 <body>
 <header class="header">
@@ -606,12 +849,9 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
  "'":"&#39;"
 }[c]));
 
-const COLORS=[
- "#2563eb","#8b5cf6","#0d9488","#e89a24",
- "#db4f92","#0ea5e9","#6366b1","#ea580c","#65a30d"
-];
+const COLORS=["#1b2540","#e0a800","#2f8f78","#c4513a","#6b7fa8","#8c6bb1","#7f8c8d","#a0522d","#4f9d2f"];
 
-const YEAR_COLORS=["#0d9488","#8b5cf6","#2563eb"];
+const YEAR_COLORS=["#b9c2d6","#7686a8","#1b2540"];
 
 function parseDate(v){
  if(v instanceof Date&&!isNaN(v))return v;
@@ -1224,8 +1464,8 @@ function renderOverview(){
   datasets=[{
    label:"연도별 매출액",
    data:yearTotals,
-   borderColor:"#2563eb",
-   backgroundColor:"#2563eb",
+   borderColor:"#1b2540",
+   backgroundColor:"#1b2540",
    fill:false,
    tension:.3
   }];
@@ -1298,7 +1538,7 @@ function openRegion(region,scroll=true){
  document.getElementById("regionMetrics").innerHTML=metricHTML([["총 매출액",money(sales)],["총 수금액",money(collection)],["미수금",money(sum(list,"unpaid"))],["거래처 수",list.length+"곳"]]);
  document.getElementById("regionRatio").textContent=sales>0?(collection/sales*100).toFixed(1)+"%":"—";
  const trend=detailGroups(region?filteredData.filter(d=>d.region===region):[],"month");
- setChart("regionTrend",{type:"bar",data:{labels:trend.map(x=>x.label),datasets:[{label:"매출액",data:trend.map(x=>x.sales),backgroundColor:"#2563eb",borderRadius:3}]},options:{plugins:{legend:{display:false}}}});
+ setChart("regionTrend",{type:"bar",data:{labels:trend.map(x=>x.label),datasets:[{label:"매출액",data:trend.map(x=>x.sales),backgroundColor:"#1b2540",borderRadius:3}]},options:{plugins:{legend:{display:false}}}});
  document.getElementById("regionDetailTable").innerHTML=list.map(c=>`<tr><td class="name">${esc(c.customer)}</td><td class="amount">${money(c.sales)}</td><td>${money(c.collection)}</td><td>${money(c.unpaid)}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">내역 없음</td></tr>';
  document.getElementById("regionDetailCards").innerHTML=list.map(c=>denseCard(c)).join("")||"내역 없음";
  if(scroll&&region&&window.innerWidth<=800)window.swMobileDetails?.open("region");
@@ -1395,7 +1635,7 @@ window.addEventListener("resize",()=>{
 
 
 let supplierMonths=null,supplierPromise=null;
-const supplierPalette=["#2563eb","#8b5cf6","#0d9488","#e89a24","#0ea5e9","#db4f92","#6366b1"];
+const supplierPalette=["#1b2540","#e0a800","#2f8f78","#c4513a","#6b7fa8","#8c6bb1","#7f8c8d"];
 function supplierName(v){const n=String(v??"").trim();if(/^3m/i.test(n))return "3M";if(["아톰","아톰_펜탈","아톰_스매쉬","아톰스메쉬","아톰스매쉬"].includes(n.replace(/\s/g,"")))return "아톰";return n;}
 function aggregateSupplierRows(history,current){const groups=new Map();let rejected=0;for(const [rows,past] of [[history,true],[current,false]])for(const r of rows){const raw=String(r[0]??"").trim(),tag=String(r[1]??"").replace(/[,\s]/g,"");if(!raw||/^\[.*\]$/.test(raw)||/^\[.*\]$/.test(tag)||/^(총계|합계|월계|누계)$/.test(tag))continue;// validate both historical and current daily dates independently
 const m=tag.match(/^(\d{4})(\d{2})(\d{2})$/);if(!m){rejected++;continue;}const y=+m[1],mo=+m[2],day=+m[3],dt=new Date(y,mo-1,day);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==day||(past?(y<2013||y>HISTORY_END):y<=HISTORY_END)){rejected++;continue;}const name=supplierName(raw),key=JSON.stringify([name,y,mo]);if(!groups.has(key))groups.set(key,{name,year:y,month:mo,sales:0,qty:0});const g=groups.get(key);g.sales+=parseAmount(r[3]);g.qty+=parseAmount(r[2]);}return {rows:[...groups.values()],rejected};}
@@ -1422,7 +1662,7 @@ function supplierRange(){return ["startYear","startMonth","endYear","endMonth"].
 async function renderSupplier(){const status=document.getElementById("supplierStatus"),content=document.getElementById("supplierContent");if(!supplierMonths){status.hidden=false;status.className="supplier-loading";status.textContent="매입사별 데이터를 불러오는 중입니다…";try{await loadSupplier();}catch(e){status.className="supplier-error";status.textContent="매입사 데이터 호출 실패: "+e.message;const b=document.createElement("button");b.className="btn";b.textContent="다시 시도";b.onclick=renderSupplier;status.append(document.createElement("br"),b);return;}}if(!document.getElementById("supplier").classList.contains("active"))return;const {rows,rejected}=supplierMonths;status.hidden=!rejected;status.textContent=rejected?`매입사 날짜/연도 형식 확인 필요: ${rejected}행`:"";content.hidden=false;const [sy,sm,ey,em]=supplierRange(),start=sy*12+sm,end=ey*12+em;syncSupplierMobile();const selected=document.getElementById("supplierSelect").value,unit=document.getElementById("supplierUnit").value;const key=r=>r.year*12+r.month;const all=rows.filter(r=>key(r)>=start&&key(r)<=end),chosen=all.filter(r=>!selected||r.name===selected),prev=rows.filter(r=>key(r)>=start-12&&key(r)<=end-12&&(!selected||r.name===selected));const total=sum(chosen,"sales"),qty=sum(chosen,"qty"),previous=sum(prev,"sales"),info=changeInfo(total,prev.length?previous:null);const ranks=new Map();for(const r of all){if(!ranks.has(r.name))ranks.set(r.name,{name:r.name,sales:0,qty:0});const g=ranks.get(r.name);g.sales+=r.sales;g.qty+=r.qty;}const rank=[...ranks.values()].sort((a,b)=>b.sales-a.sales),allTotal=sum(rank,"sales");document.getElementById("supplierMobileSales").textContent=money(allTotal);document.getElementById("supplierMobilePeriod").textContent=`${sy}년 ${sm}월 ~ ${ey}년 ${em}월`;document.getElementById("supplierSales").textContent=money(total);document.getElementById("supplierQty").textContent=qty.toLocaleString("ko-KR");document.getElementById("supplierTop").textContent=selected?(rank.some(r=>r.name===selected)?(rank.findIndex(r=>r.name===selected)+1)+"위 / "+rank.length:"—"):(rank[0]?.name||"—");document.getElementById("supplierChange").textContent="전년 동기 대비 "+info.rate;
 const positive=rank.filter(r=>r.sales>0),posTotal=sum(positive,"sales"),top=positive.slice(0,5),rest=positive.slice(5);if(rest.length)top.push({name:"그 외 매입사",sales:sum(rest,"sales"),group:true});// Existing chart helper owns plugins, draw center with Chart plugin registered once below.
 supplierCenterTotal=posTotal;setChart("supplierDonut",{type:"doughnut",data:{labels:top.map(r=>r.name),datasets:[{data:top.map(r=>r.sales),backgroundColor:supplierPalette,borderWidth:3,borderColor:"#fff",hoverOffset:4}]},options:{cutout:"70%",plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.label}: ${money(c.parsed)} (${posTotal?(c.parsed/posTotal*100).toFixed(1):0}%)`}}},onClick:(e,els)=>{if(els.length&&!top[els[0].index].group)selectSupplier(top[els[0].index].name);}}});document.getElementById("supplierDonutNote").textContent=rank.some(r=>r.sales<0)?"음수 순매출 매입사는 도넛에서 제외하고 순위·총액에 반영합니다.":"상위 5개 + 그 외 · 전체 매입사 기준";const legend=document.getElementById("supplierLegend");legend.replaceChildren(...top.map((r,i)=>{const b=document.createElement("button");b.type="button";b.innerHTML=`<i style="background:${supplierPalette[i]}"></i><span>${esc(r.name)}</span><strong>${money(r.sales)} · ${(r.sales/posTotal*100).toFixed(1)}%</strong>`;if(!r.group)b.onclick=()=>selectSupplier(r.name);else b.disabled=true;return b;}));
-const years=[ey-2,ey-1,ey],single=sy===ey,lo=single?sm:1,hi=em,comparison=rows.filter(r=>(!selected||r.name===selected)&&r.month>=lo&&r.month<=hi),yearTotals=years.map(y=>sum(comparison.filter(r=>r.year===y),"sales"));document.getElementById("supplierYears").innerHTML=years.map((y,i)=>{const c=changeInfo(yearTotals[i],i?yearTotals[i-1]:null);return `<div class="summary-card"><div class="summary-year">${y}년</div><div class="summary-value">${compact(yearTotals[i])}원</div><div class="summary-change ${c.className}">${c.rate}</div></div>`;}).join("");let labels,datasets;if(unit==="year"){labels=years.map(y=>y+"년");datasets=[{label:"매출액",data:yearTotals,backgroundColor:"#2563eb",borderRadius:5}];}else{const periods=unit==="month"?Array.from({length:hi-lo+1},(_,i)=>lo+i):Array.from({length:Math.ceil(hi/3)-Math.ceil(lo/3)+1},(_,i)=>Math.ceil(lo/3)+i);labels=periods.map(m=>m+(unit==="month"?"월":"분기"));datasets=years.map((y,i)=>({label:y+"년",data:periods.map(p=>sum(comparison.filter(r=>r.year===y&&(unit==="month"?r.month:Math.ceil(r.month/3))===p),"sales")),backgroundColor:["#0d9488","#8b5cf6","#2563eb"][i],borderRadius:4}));}setChart("supplierTrend",{type:"bar",data:{labels,datasets},options:{plugins:{legend:{position:"bottom",labels:{boxWidth:10}}}}});
+const years=[ey-2,ey-1,ey],single=sy===ey,lo=single?sm:1,hi=em,comparison=rows.filter(r=>(!selected||r.name===selected)&&r.month>=lo&&r.month<=hi),yearTotals=years.map(y=>sum(comparison.filter(r=>r.year===y),"sales"));document.getElementById("supplierYears").innerHTML=years.map((y,i)=>{const c=changeInfo(yearTotals[i],i?yearTotals[i-1]:null);return `<div class="summary-card"><div class="summary-year">${y}년</div><div class="summary-value">${compact(yearTotals[i])}원</div><div class="summary-change ${c.className}">${c.rate}</div></div>`;}).join("");let labels,datasets;if(unit==="year"){labels=years.map(y=>y+"년");datasets=[{label:"매출액",data:yearTotals,backgroundColor:"#1b2540",borderRadius:5}];}else{const periods=unit==="month"?Array.from({length:hi-lo+1},(_,i)=>lo+i):Array.from({length:Math.ceil(hi/3)-Math.ceil(lo/3)+1},(_,i)=>Math.ceil(lo/3)+i);labels=periods.map(m=>m+(unit==="month"?"월":"분기"));datasets=years.map((y,i)=>({label:y+"년",data:periods.map(p=>sum(comparison.filter(r=>r.year===y&&(unit==="month"?r.month:Math.ceil(r.month/3))===p),"sales")),backgroundColor:["#0d9488","#8b5cf6","#2563eb"][i],borderRadius:4}));}setChart("supplierTrend",{type:"bar",data:{labels,datasets},options:{plugins:{legend:{position:"bottom",labels:{boxWidth:10}}}}});
 const rankEl=document.getElementById("supplierRank");rankEl.replaceChildren(...rank.map((r,i)=>{const b=document.createElement("button");b.type="button";const pct=allTotal?r.sales/allTotal*100:0;const priorRows=rows.filter(x=>key(x)>=start-12&&key(x)<=end-12&&x.name===r.name);const delta=changeInfo(r.sales,priorRows.length?sum(priorRows,"sales"):null);b.innerHTML=`<div class="rank-line"><span>${i+1}. <strong>${esc(r.name)}</strong></span><strong>${money(r.sales)}</strong></div><div class="rank-sub"><span>건수 ${r.qty.toLocaleString("ko-KR")} · ${pct.toFixed(1)}%</span><span class="summary-change ${delta.className}">${delta.rate}</span></div><div class="rank-track"><span style="width:${Math.max(0,Math.min(100,rank[0]?.sales>0?r.sales/rank[0].sales*100:0))}%"></span></div>${alignedRows([["건수",r.qty.toLocaleString("ko-KR")],["전년 동기 대비",delta.rate]])}`;b.dataset.supplier=r.name;b.classList.toggle("selected",r.name===selected);b.onclick=()=>selectSupplier(r.name);return b;}));if(!rank.length)rankEl.textContent="조회 기간의 매출자료가 없습니다.";const detail=new Map();for(const r of chosen){const k=`${r.year}-${String(r.month).padStart(2,"0")}`;if(!detail.has(k))detail.set(k,{sales:0,qty:0});detail.get(k).sales+=r.sales;detail.get(k).qty+=r.qty;}const ds=[...detail].sort((a,b)=>b[0].localeCompare(a[0]));document.getElementById("supplierDetailTitle").textContent=(selected||"전체 매입사")+" 월별 매출 상세";document.getElementById("supplierAverage").textContent=money(total/Math.max(1,end-start+1));document.getElementById("supplierSelectedName").textContent=selected||"전체 매입사";document.getElementById("supplierSelectedMeta").textContent=selected?`전체 순매출 대비 ${allTotal?(total/allTotal*100).toFixed(1):"—"}% · 전년 동기 ${info.rate}`:`${rank.length}개 매입사 · 전년 동기 ${info.rate}`;document.getElementById("supplierTop").previousElementSibling.textContent=selected?"선택 매입사 순위":"매출 1위 매입사";
 const monthly=[];for(let k=start;k<=end;k++){const y=Math.floor((k-1)/12),m=(k-1)%12+1,label=`${y}-${String(m).padStart(2,"0")}`,r=detail.get(label)||{sales:0,qty:0},pr=prev.filter(x=>key(x)===k-12),prior=pr.length?sum(pr,"sales"):null,ch=changeInfo(r.sales,prior);monthly.push({label,...r,prior,ch,diff:prior===null?null:r.sales-prior});}const rev=[...monthly].reverse();document.getElementById("supplierDetailTable").innerHTML=rev.map(r=>`<tr><td>${r.label}</td><td class="amount">${money(r.sales)}</td><td>${r.qty.toLocaleString("ko-KR")}</td><td>${r.prior===null?"—":money(r.prior)}</td><td class="${r.ch.className}">${r.ch.rate}</td></tr>`).join("");document.getElementById("supplierDetailCards").innerHTML=rev.map(r=>`<div class="dense-card compact-detail"><div class="dense-line"><span class="dense-name">${r.label}</span><strong>${money(r.sales)}</strong></div>${alignedRows([["건수",r.qty.toLocaleString("ko-KR")],["전년 동월 대비",r.ch.rate]])}</div>`).join("");const sorted=[...monthly].sort((a,b)=>b.sales-a.sales),comparable=monthly.filter(r=>r.prior!==null&&r.prior>0).sort((a,b)=>b.diff/b.prior-a.diff/a.prior);const high=sorted[0],low=sorted.at(-1),growth=comparable.find(r=>r.diff>0),loss=[...comparable].reverse().find(r=>r.diff<0);document.getElementById("supplierInsights").innerHTML=metricHTML([["최고 매출 월",high?high.label+" · "+money(high.sales):"—"],["최저 매출 월",low?low.label+" · "+money(low.sales):"—"],["최대 성장 월",growth?growth.label+" · "+growth.ch.rate:"—"],["최대 감소 월",loss?loss.label+" · "+loss.ch.rate:"—"]]);document.getElementById("supplierMonthRank").innerHTML=sorted.slice(0,5).map(r=>`<div class="month-rank-row"><span>${r.label.slice(2)}</span><div class="rank-track"><span style="width:${high?.sales>0?Math.max(0,r.sales/high.sales*100):0}%"></span></div><b>${money(r.sales)}</b></div>`).join("");filterSupplierList();syncWorkspaceHeights();}
 function filterSupplierList(){const q=document.getElementById("supplierListSearch").value.trim().toLowerCase();document.querySelectorAll("#supplierRank button").forEach(b=>b.hidden=!(b.dataset.supplier||"").toLowerCase().includes(q));}
