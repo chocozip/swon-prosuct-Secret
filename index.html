@@ -250,6 +250,7 @@ body.sales-open { overflow:hidden; }
 @media(max-width:850px){#stockScreen .stock-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}#stockScreen .stock-tab{border-bottom:1px solid #e1e7ed}#stockScreen .stock-list-header,#stockScreen .stock-item{grid-template-columns:minmax(0,1fr) 88px minmax(0,1.1fr)}}
 @media(max-width:600px){#stockScreen .stock-header{flex-wrap:wrap;align-items:center}#stockScreen .stock-header h1{font-size:21px}#stockScreen .stock-header-actions button{padding:8px;font-size:12px;min-height:44px}#stockScreen .stock-tab{min-height:44px}#stockScreen .stock-summary-card{padding:8px}#stockScreen .stock-summary-card strong{font-size:16px}#stockScreen .stock-summary-card span{font-size:11px}#stockScreen .stock-list-header{display:none}#stockScreen .stock-item{grid-template-columns:minmax(0,1fr) auto;gap:5px 9px;padding:10px}#stockScreen .stock-history{grid-column:1/-1}#stockScreen .stock-main-sub{display:none}#stockScreen .stock-quantity{font-size:17px}#stockScreen .stock-info-row{flex-wrap:wrap}}
 
+#stockScreen .stock-history:empty{display:none}
 </style>
 </head>
 
@@ -1589,11 +1590,13 @@ function renderStock() {
   name.className = "stock-product-name";
   name.textContent = item.name;
   top.appendChild(name);
-  const sub = document.createElement("div");
-  sub.className = "stock-main-sub";
-  sub.textContent = item.lastHistory ? "마지막 기록: " + item.lastHistory : "수정 이력 없음";
   main.appendChild(top);
-  main.appendChild(sub);
+  if (item.lastHistory) {
+   const sub = document.createElement("div");
+   sub.className = "stock-main-sub";
+   sub.textContent = "마지막 기록: " + item.lastHistory;
+   main.appendChild(sub);
+  }
 
   const quantity = document.createElement("div");
   quantity.className = "stock-quantity";
@@ -1601,19 +1604,12 @@ function renderStock() {
 
   const history = document.createElement("div");
   history.className = "stock-history";
-  if ((item.histories || []).length === 0) {
+  (item.histories || []).forEach(entry => {
    const chip = document.createElement("span");
    chip.className = "stock-history-chip";
-   chip.textContent = "이력 없음";
+   chip.textContent = entry;
    history.appendChild(chip);
-  } else {
-   item.histories.forEach(entry => {
-    const chip = document.createElement("span");
-    chip.className = "stock-history-chip";
-    chip.textContent = entry;
-    history.appendChild(chip);
-   });
-  }
+  });
 
   row.appendChild(main);
   row.appendChild(quantity);
