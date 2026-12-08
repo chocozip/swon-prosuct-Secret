@@ -326,6 +326,27 @@ html.sw-embedded .nav .desktop-title{display:none!important}html.sw-embedded .na
  html.sw-md-lock,html.sw-md-lock body{overflow:hidden!important;overscroll-behavior:none}
 }
 </style>
+<style id="sw-compact-sales-nav-css">
+/* Compact date selector and external workspace navigation. */
+html.sw-parent-sales-nav.sw-embedded .nav{display:none!important;margin:0!important;padding:0!important}
+.filter-box .sw-date-trigger{font-family:inherit;font-size:calc(13px * var(--sw-body,1));font-weight:700;color:#345b83;background:#f4f8fc;border:1px solid #dce3ea;border-radius:5px;cursor:pointer;text-align:left;min-height:30px;padding:5px 9px;white-space:normal;line-height:1.4;margin:0;max-width:100%;}
+.sw-date-trigger::before{content:'▦ ';color:#456b94}.sw-date-trigger::after{content:' ▾';color:#456b94}
+.sw-customer-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}.sw-customer-title h3{margin:0!important}.sw-customer-count{font-size:calc(11px * var(--sw-body,1));color:#526174;white-space:nowrap}
+.sw-customer-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;margin-bottom:3px}
+.sw-customer-tools input{min-width:0;width:100%;min-height:34px;height:auto;padding:7px 9px;border:1px solid #d3dce6;border-radius:6px;font-size:calc(13px * var(--sw-body,1));line-height:1.4;background:white;color:#293748;}
+.sw-customer-filter-btn{border:1px solid #d3dce6;border-radius:6px;color:#345b83;background:#edf3f9;padding:7px 11px;font-size:calc(12px * var(--sw-menu,1));font-weight:700;min-height:34px;cursor:pointer;white-space:nowrap}
+.sw-customer-filter-summary{font-size:calc(11px * var(--sw-body,1));color:#526174;margin:2px 0 7px;line-height:1.4}
+.sw-customer-filter-dialog .field{margin:8px 0}.sw-customer-filter-dialog .field select{width:100%;min-height:42px;font-size:16px}.sw-sort-options{border:0;margin:10px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}.sw-sort-options legend{font-weight:700;font-size:13px;margin-bottom:5px}.sw-sort-options label{display:flex;align-items:center;gap:7px;padding:9px 7px;border:1px solid #dce3ea;border-radius:5px;font-size:13px;color:#293748;cursor:pointer}.sw-sort-options input{width:auto;height:auto;margin:0;accent-color:#456b94}.sw-customer-filter-actions{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px}.sw-customer-filter-actions .btn{min-height:40px}
+@media(max-width:800px){
+ .filter-box .sw-date-trigger{width:auto;max-width:100%;font-size:calc(12px * var(--sw-body,1));margin-top:3px;min-height:34px;grid-column:1/-1;justify-self:start;}
+ .sw-customer-tools input{font-size:16px;min-height:38px;padding:6px 9px}.sw-customer-filter-btn{min-height:38px}.sw-customer-filter-summary{margin:3px 0 6px}
+ body.sw-customer-active #salesKpis>.kpi:has(#totalCustomers){display:none!important}
+ #customerCards .dense-card{padding:calc(6px * var(--sw-row,1)) 8px;margin-bottom:4px;min-height:0;line-height:1.3}
+ #customerCards .aligned-rows{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin-top:2px!important;gap:0!important}
+ #customerCards .aligned-row{padding:0!important;line-height:1.3}
+ #customerCards .dense-line{min-width:0;flex-wrap:wrap}#customerCards .dense-name{white-space:normal;overflow-wrap:anywhere;flex:1;min-width:90px}#customerCards .dense-line strong{white-space:normal;overflow-wrap:anywhere;text-align:right}
+}
+</style>
 </head>
 <body>
 <header class="header">
@@ -339,7 +360,7 @@ html.sw-embedded .nav .desktop-title{display:none!important}html.sw-embedded .na
 <button id="quickMonth" onclick="setQuickPeriod('month')" type="button">이번달</button>
 <button id="quickLastMonth" onclick="setQuickPeriod('lastMonth')" type="button">지난달</button><button id="quickYear" onclick="setQuickPeriod('year')" type="button">올해</button><button id="quickLastYear" onclick="setQuickPeriod('lastYear')" type="button">작년</button>
 </div>
-<div class="period-caption" id="periodCaption"></div><button class="sw-filter-trigger" id="swFilterButton" type="button">조회 기간 및 거래처 검색</button>
+<button class="period-caption sw-date-trigger" id="periodCaption" type="button" aria-label="조회 기간 및 거래처 검색 열기" aria-haspopup="dialog"></button>
 </div>
 <div class="nav">
 <button class="active" data-tab="overview"><span aria-hidden="true" class="nav-icon">▦</span><span class="desktop-title">종합 현황</span><span class="mobile-title">종합</span></button>
@@ -500,19 +521,10 @@ html.sw-embedded .nav .desktop-title{display:none!important}html.sw-embedded .na
 
 
 <div class="customer-workspace balanced-pair"><div class="panel customer-list compact-table">
-<h3>거래처별 매출 현황</h3>
-<div class="inline-filters" style="margin-bottom:15px">
-<div class="field" style="min-width:150px;flex:1;max-width:220px">
-<label>지역</label>
-<select id="customerRegion" onchange="renderCustomerTab()">
-<option value="">전체</option>
-</select>
-</div>
-<div class="field" style="min-width:180px;flex:2;max-width:420px">
-<label>거래처 검색</label>
-<input id="customerTabSearch" oninput="renderCustomerTab()" placeholder="거래처명 검색"/>
-</div>
-<div class="field"><label>영업사원</label><select id="customerPerson" onchange="renderCustomerTab()"><option value="">전체</option></select></div><div class="field"><label>정렬</label><select id="customerSort" onchange="renderCustomerTab()"><option value="sales">매출액순</option><option value="collection">수금액순</option><option value="unpaid">미수금순</option></select></div></div>
+<div class="sw-customer-title"><h3>거래처별 매출 현황</h3><span id="swCustomerCount" class="sw-customer-count"></span></div>
+<div class="sw-customer-tools"><input id="customerTabSearch" type="search" oninput="renderCustomerTab()" placeholder="거래처명 검색" aria-label="거래처명 검색"/><button type="button" id="swCustomerFilterButton" class="sw-customer-filter-btn" aria-haspopup="dialog">필터</button></div>
+<div class="sw-customer-filter-summary" id="swCustomerFilterSummary"></div>
+<div hidden><select id="customerRegion"><option value="">전체</option></select><select id="customerSort"><option value="sales">매출액순</option><option value="collection">수금액순</option><option value="unpaid">미수금순</option><option value="name">거래처명순</option></select></div>
 <div class="table-wrap">
 <table>
 <thead>
@@ -845,6 +857,7 @@ function initializeControls(){
 
    document.getElementById("overviewQuickPeriod").hidden=false;
    document.getElementById("salesKpis").hidden=btn.dataset.tab==="supplier";
+   document.body.classList.toggle("sw-customer-active",btn.dataset.tab==="customer");
    document.querySelector(".search-field").style.display=btn.dataset.tab==="supplier"?"none":"";
    if(btn.dataset.tab==="supplier")renderSupplier();
    window.scrollTo({top:0,behavior:"instant"});
@@ -950,7 +963,7 @@ function getKpiDataForActiveTab(){
 
   return filteredData.filter(d=>
    (!region||d.region===region)&&
-   (!q||d.customer.toLowerCase().includes(q))&&(!document.getElementById("customerPerson").value||d.salesperson===document.getElementById("customerPerson").value)
+   (!q||d.customer.toLowerCase().includes(q))
   );
  }
 
@@ -1362,13 +1375,13 @@ function renderPeriod(){
 
 /* 거래처별 매출 */
 let chosenCustomer23="", chosenCustomerMonth23=null;
-function customerRows23(){const region=document.getElementById("customerRegion").value,q=document.getElementById("customerTabSearch").value.trim().toLowerCase(),person=document.getElementById("customerPerson").value;return filteredData.filter(d=>(!region||d.region===region)&&(!person||d.salesperson===person)&&(!q||d.customer.toLowerCase().includes(q)));}
-function renderCustomerTab(){if(!salesData.length)return;const select=document.getElementById("customerPerson"),old=select.value;if(select.options.length===1){select.replaceChildren(new Option("전체",""),...[...new Set(salesData.map(d=>d.salesperson))].sort().map(n=>new Option(n,n)));select.value=old;}
-const key=document.getElementById("customerSort").value,list=customerSummary(customerRows23()).sort((a,b)=>b[key]-a[key]);if(!list.some(c=>c.customer===chosenCustomer23)){chosenCustomer23=list[0]?.customer||"";chosenCustomerMonth23=null;}document.getElementById("customerTable").innerHTML=list.map(c=>`<tr class="clickable ${c.customer===chosenCustomer23?'selected':''}" data-customer="${esc(c.customer)}" onclick="showCustomerDaily(this.dataset.customer)"><td class="name">${esc(c.customer)}</td><td>${esc(c.region)}</td><td class="amount">${money(c.sales)}</td><td>${money(c.collection)}</td><td>${money(c.unpaid)}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">검색 결과가 없습니다.</td></tr>';document.getElementById("customerCards").innerHTML=list.map(c=>denseCard(c,`data-customer="${esc(c.customer)}"`,"showCustomerDaily(this.dataset.customer)",c.customer===chosenCustomer23,c.region+" · "+c.salesperson)).join("");renderCustomerDetail23();updateKpis();syncWorkspaceHeights();}
+function customerRows23(){const region=document.getElementById("customerRegion").value,q=document.getElementById("customerTabSearch").value.trim().toLowerCase();return filteredData.filter(d=>(!region||d.region===region)&&(!q||d.customer.toLowerCase().includes(q)));}
+function renderCustomerTab(){if(!salesData.length)return;
+const key=document.getElementById("customerSort").value,list=customerSummary(customerRows23()).sort((a,b)=>key==="name"?a.customer.localeCompare(b.customer,"ko"):b[key]-a[key]);document.getElementById("swCustomerCount").textContent=list.length.toLocaleString("ko-KR")+"개 거래처";document.getElementById("swCustomerFilterSummary").textContent=(document.getElementById("customerRegion").selectedOptions[0]?.value||"전체 지역")+" · "+(document.getElementById("customerSort").selectedOptions[0]?.textContent||"매출액순");if(!list.some(c=>c.customer===chosenCustomer23)){chosenCustomer23=list[0]?.customer||"";chosenCustomerMonth23=null;}document.getElementById("customerTable").innerHTML=list.map(c=>`<tr class="clickable ${c.customer===chosenCustomer23?'selected':''}" data-customer="${esc(c.customer)}" onclick="showCustomerDaily(this.dataset.customer)"><td class="name">${esc(c.customer)}</td><td>${esc(c.region)}</td><td class="amount">${money(c.sales)}</td><td>${money(c.collection)}</td><td>${money(c.unpaid)}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">검색 결과가 없습니다.</td></tr>';document.getElementById("customerCards").innerHTML=list.map(c=>denseCard(c,`data-customer="${esc(c.customer)}"`,"showCustomerDaily(this.dataset.customer)",c.customer===chosenCustomer23,c.region)).join("");renderCustomerDetail23();updateKpis();syncWorkspaceHeights();}
 function closeCustomerMobile(){document.querySelector(".customer-workspace").classList.remove("detail-open");document.getElementById("customer").scrollIntoView({block:"start"});}
 function showCustomerDaily(name){chosenCustomer23=name;chosenCustomerMonth23=null;document.querySelector(".customer-workspace").classList.add("detail-open");document.querySelectorAll("#customerTable [data-customer],#customerCards [data-customer]").forEach(el=>el.classList.toggle("selected",el.dataset.customer===name));renderCustomerDetail23();syncWorkspaceHeights();if(window.innerWidth<=800)window.swMobileDetails?.open("customer");}
 function customerBalance23(name,k){const end=new Date(Math.floor((k-1)/12),(k-1)%12+1,0);let total=0;for(const records of balancesByCode.values()){if(records[0]?.customer!==name)continue;let lo=0,hi=records.length;while(lo<hi){const mid=(lo+hi)>>1;if(records[mid].date<=end)lo=mid+1;else hi=mid;}if(lo)total+=records[lo-1].unpaid;}return total;}
-function renderCustomerDetail23(){const name=chosenCustomer23,base=customerRows23().filter(d=>d.customer===name),[sy,sm,ey,em]=supplierRange(),start=sy*12+sm,end=ey*12+em,all=salesData.filter(d=>d.customer===name),prev=all.filter(d=>{const k=d.year*12+d.date.getMonth()+1;return k>=start-12&&k<=end-12;});const meta=customerMap[name]||{};document.getElementById("customerSelectedName").textContent=name||"거래처 없음";document.getElementById("customerSelectedMeta").textContent=name?`${meta.region||"기타"} · ${meta.salesperson||"기타"}`:"";document.getElementById("customerMetrics").innerHTML=metricHTML([["총 매출액",money(sum(base,"sales"))],["총 수금액",money(sum(base,"collection"))],["미수금 잔액",money(name?customerBalance23(name,end):0)],["전년 동기 대비",changeInfo(sum(base,"sales"),prev.length?sum(prev,"sales"):null).rate]]);const cmp=comparisonScope(all,ey,"quarter");document.getElementById("customerYears").innerHTML=cmp.years.map((y,i)=>`<div class="summary-card"><div class="summary-year">${y}년</div><div class="summary-value">${compact(cmp.totals[i])}원</div><div class="summary-change ${changeInfo(cmp.totals[i],i?cmp.totals[i-1]:null).className}">${changeInfo(cmp.totals[i],i?cmp.totals[i-1]:null).rate}</div></div>`).join("");setChart("customerTrend",{type:"bar",data:{labels:cmp.labels,datasets:cmp.datasets.map((d,i)=>({...d,backgroundColor:["#0d9488","#8b5cf6","#2563eb"][i],borderRadius:3}))},options:{plugins:{legend:{position:"bottom",labels:{boxWidth:10}}}}});const groups=detailGroups(base,"month").reverse();if(!groups.some(g=>g.key===chosenCustomerMonth23))chosenCustomerMonth23=groups[0]?.key??null;document.getElementById("customerMonthTable").innerHTML=groups.map(g=>`<tr class="clickable ${g.key===chosenCustomerMonth23?'selected':''}" onclick="selectCustomerMonth23(${g.key})"><td>${g.label} ›</td><td class="amount">${money(g.sales)}</td><td>${money(g.collection)}</td><td>${money(name?customerBalance23(name,g.end):0)}</td></tr>`).join("");document.getElementById("customerMonthCards").innerHTML=groups.map(g=>denseCard({...g,unpaid:name?customerBalance23(name,g.end):0},`data-month="${g.key}"`,`selectCustomerMonth23(${g.key})`,g.key===chosenCustomerMonth23)).join("");renderCustomerRecords23();}
+function renderCustomerDetail23(){const name=chosenCustomer23,base=customerRows23().filter(d=>d.customer===name),[sy,sm,ey,em]=supplierRange(),start=sy*12+sm,end=ey*12+em,all=salesData.filter(d=>d.customer===name),prev=all.filter(d=>{const k=d.year*12+d.date.getMonth()+1;return k>=start-12&&k<=end-12;});const meta=customerMap[name]||{};document.getElementById("customerSelectedName").textContent=name||"거래처 없음";document.getElementById("customerSelectedMeta").textContent=name?`${meta.region||"기타"}`:"";document.getElementById("customerMetrics").innerHTML=metricHTML([["총 매출액",money(sum(base,"sales"))],["총 수금액",money(sum(base,"collection"))],["미수금 잔액",money(name?customerBalance23(name,end):0)],["전년 동기 대비",changeInfo(sum(base,"sales"),prev.length?sum(prev,"sales"):null).rate]]);const cmp=comparisonScope(all,ey,"quarter");document.getElementById("customerYears").innerHTML=cmp.years.map((y,i)=>`<div class="summary-card"><div class="summary-year">${y}년</div><div class="summary-value">${compact(cmp.totals[i])}원</div><div class="summary-change ${changeInfo(cmp.totals[i],i?cmp.totals[i-1]:null).className}">${changeInfo(cmp.totals[i],i?cmp.totals[i-1]:null).rate}</div></div>`).join("");setChart("customerTrend",{type:"bar",data:{labels:cmp.labels,datasets:cmp.datasets.map((d,i)=>({...d,backgroundColor:["#0d9488","#8b5cf6","#2563eb"][i],borderRadius:3}))},options:{plugins:{legend:{position:"bottom",labels:{boxWidth:10}}}}});const groups=detailGroups(base,"month").reverse();if(!groups.some(g=>g.key===chosenCustomerMonth23))chosenCustomerMonth23=groups[0]?.key??null;document.getElementById("customerMonthTable").innerHTML=groups.map(g=>`<tr class="clickable ${g.key===chosenCustomerMonth23?'selected':''}" onclick="selectCustomerMonth23(${g.key})"><td>${g.label} ›</td><td class="amount">${money(g.sales)}</td><td>${money(g.collection)}</td><td>${money(name?customerBalance23(name,g.end):0)}</td></tr>`).join("");document.getElementById("customerMonthCards").innerHTML=groups.map(g=>denseCard({...g,unpaid:name?customerBalance23(name,g.end):0},`data-month="${g.key}"`,`selectCustomerMonth23(${g.key})`,g.key===chosenCustomerMonth23)).join("");renderCustomerRecords23();}
 function selectCustomerMonth23(k){chosenCustomerMonth23=k;renderCustomerDetail23();if(window.innerWidth<=800)window.swMobileDetails?.open("daily");syncWorkspaceHeights();}
 function renderCustomerRecords23(){const name=chosenCustomer23,k=chosenCustomerMonth23,arr=detailData.filter(d=>d.customer===name&&d.year*12+d.date.getMonth()+1===k).sort((a,b)=>b.date-a.date);const label=k?`${Math.floor((k-1)/12)}년 ${(k-1)%12+1}월`:"";document.getElementById("dailyTitle").textContent=label+" 매출 상세 (과거 월별 / 현재 일별)";const date=d=>d.historical?d.month+" (월계)":d.month+"-"+String(d.date.getDate()).padStart(2,"0");document.getElementById("dailyTable").innerHTML=arr.map(d=>`<tr><td>${date(d)}</td><td>${esc(d.customer)} · ${esc(d.code)}</td><td class="amount">${money(d.sales)}</td><td>${money(d.collection)}</td><td>${money(d.unpaid)}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">내역이 없습니다.</td></tr>';document.getElementById("dailyCards").innerHTML=arr.map(d=>denseCard({...d,customer:"",region:"",label:date(d)},"","",false,"코드 "+d.code)).join("")||"내역이 없습니다.";}
 function syncWorkspaceHeights(){requestAnimationFrame(()=>{for(const [pair,detail] of [[".customer-workspace",".customer-detail"],[".supplier-workspace",".supplier-analysis"]]){const p=document.querySelector(pair),d=p?.querySelector(detail);if(!p||!d||!d.offsetHeight)return;p.style.setProperty("--workspace-height",d.offsetHeight+"px");}});}
@@ -1495,6 +1508,7 @@ loadData();
  if(stock){const head=stock.querySelector('.stock-list-header');if(head)init(stock,Array.from(head.children),'stock-grid',true);}
 })();
 </script>
+<div class="sw-overlay" id="swCustomerFilterOverlay" hidden><section class="sw-dialog sw-filter-dialog sw-customer-filter-dialog" role="dialog" aria-modal="true" aria-labelledby="swCustomerFilterTitle"><div class="sw-grip" aria-hidden="true"></div><div class="sw-dialog-top"><h2 id="swCustomerFilterTitle">조회 필터</h2><button type="button" class="sw-dialog-btn" data-sw-close>닫기</button></div><div class="field"><label for="swCustomerRegionDraft">지역</label><select id="swCustomerRegionDraft"></select></div><fieldset class="sw-sort-options"><legend>정렬 기준</legend><label><input type="radio" name="sw-customer-sort" value="sales"/>매출액순</label><label><input type="radio" name="sw-customer-sort" value="collection"/>수금액순</label><label><input type="radio" name="sw-customer-sort" value="unpaid"/>미수금순</label><label><input type="radio" name="sw-customer-sort" value="name"/>거래처명순</label></fieldset><div class="sw-customer-filter-actions"><button type="button" class="sw-dialog-btn" id="swCustomerReset">초기화</button><button type="button" class="btn" id="swCustomerApply">적용하기</button></div></section></div>
 <div class="sw-overlay" id="swFilterOverlay" hidden><section class="sw-dialog sw-filter-dialog" role="dialog" aria-modal="true" aria-labelledby="swFilterTitle"><div class="sw-grip" aria-hidden="true"></div><div class="sw-dialog-top"><h2 id="swFilterTitle">조회 기간 및 거래처 검색</h2><button class="sw-dialog-btn" type="button" data-sw-close>닫기</button></div><div class="filter-grid">
 <div class="field">
 <label>시작 연도</label>
@@ -1554,7 +1568,14 @@ loadData();
  window.swCloseDisplay=close;
  window.swMountDisplay=page=>{close();try{document.getElementById('salesFrame')?.contentWindow?.swCloseDisplay?.();}catch(e){}const map={product:'#productScreen .header-row',simpleProduct:'#simpleProductScreen .header-row',order:'#orderScreen .header-row',stock:'#stockScreen .stock-header-actions',payment:'#paymentScreen .header-row'};const header=map[page]?document.querySelector(map[page]):null;if(header){const refresh=header.querySelector('button[id*="Refresh"],button[id*="refresh"]');header.insertBefore(trigger,refresh||header.querySelector('.back-button')||null);}else trigger.remove();};
  const salesHeader=document.querySelector('body>.header');if(salesHeader){const refresh=salesHeader.querySelector('.refresh');salesHeader.insertBefore(trigger,refresh||null);}
- const filter=document.getElementById('swFilterOverlay'),filterButton=document.getElementById('swFilterButton');if(filter&&filterButton){bindOverlay(filter);filterButton.onclick=()=>open(filter,filterButton);const applyBtn=document.getElementById('swFilterApply');applyBtn.onclick=()=>{const v=id=>+document.getElementById(id).value;if(v('startYear')*12+v('startMonth')>v('endYear')*12+v('endMonth')){alert('시작 기간이 종료 기간보다 늦습니다.');return;}applyFilters();close();};}
+ const filter=document.getElementById('swFilterOverlay'),filterButton=document.getElementById('periodCaption');if(filter&&filterButton){bindOverlay(filter);filterButton.onclick=()=>open(filter,filterButton);const applyBtn=document.getElementById('swFilterApply');applyBtn.onclick=()=>{const v=id=>+document.getElementById(id).value;if(v('startYear')*12+v('startMonth')>v('endYear')*12+v('endMonth')){alert('시작 기간이 종료 기간보다 늦습니다.');return;}applyFilters();close();};}
+ const customerOverlay=document.getElementById('swCustomerFilterOverlay'),customerTrigger=document.getElementById('swCustomerFilterButton');
+ const realRegion=document.getElementById('customerRegion'),realSort=document.getElementById('customerSort'),draftRegion=document.getElementById('swCustomerRegionDraft');
+ const setDraftSort=v=>{const radio=customerOverlay.querySelector('input[value="'+v+'"]');if(radio)radio.checked=true;};
+ bindOverlay(customerOverlay);
+ customerTrigger.onclick=()=>{draftRegion.replaceChildren(...Array.from(realRegion.options,o=>new Option(o.textContent,o.value)));draftRegion.value=realRegion.value;setDraftSort(realSort.value);open(customerOverlay,customerTrigger);};
+ document.getElementById('swCustomerReset').onclick=()=>{draftRegion.value='';setDraftSort('sales');};
+ document.getElementById('swCustomerApply').onclick=()=>{realRegion.value=draftRegion.value;realSort.value=customerOverlay.querySelector('input[name="sw-customer-sort"]:checked')?.value||'sales';close();renderCustomerTab();};
  updateControls();
 })();
 </script>
@@ -1612,6 +1633,15 @@ loadData();
  document.addEventListener('click',e=>{if(e.target.closest('.nav button'))closeAll();},true);
  window.addEventListener('resize',()=>{if(!mobile())closeAll(false);},true);
  const prevClose=window.swCloseDisplay;window.swCloseDisplay=()=>{closeAll();prevClose?.();};
+})();
+</script>
+<script id="sw-sales-parent-bridge">
+(()=>{
+ const tabs=[...document.querySelectorAll('.nav button[data-tab]')];
+ const notify=()=>{try{if(parent!==window)parent.swSalesChildSelected?.(document.querySelector('.nav button.active')?.dataset.tab||'overview');}catch(e){}};
+ window.swSelectSalesTab=key=>{const b=tabs.find(t=>t.dataset.tab===key);if(!b||document.getElementById('dashboard').style.display==='none')return false;window.swCloseDisplay?.();b.click();notify();return true;};
+ tabs.forEach(b=>b.addEventListener('click',()=>queueMicrotask(notify)));
+ try{if(parent!==window)parent.swSalesChildReady?.();}catch(e){}
 })();
 </script>
 </body>
