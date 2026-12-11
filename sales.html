@@ -617,7 +617,7 @@ select:focus-visible,
 <div class="kpis" id="salesKpis">
 <div class="kpi">
 <div class="label">총 매출액</div>
-<div class="value" id="totalSales">0원</div><div class="hint" id="salesKpiHint"></div>
+<div class="value" id="totalSales">0원</div><div class="hint" id="salesKpiHint" hidden></div>
 </div>
 <div class="kpi green">
 <div class="label">총 수금액</div>
@@ -2123,6 +2123,11 @@ html.sw-md-lock,html.sw-md-lock body{overflow:hidden!important;overscroll-behavi
 #rsFullOverlay .sw-dialog-btn,.sw-daily-overlay .sw-md-close{min-height:32px;padding:5px 10px;border-radius:5px;background:#f6f8fa;color:#263750;border:1px solid #cdd7e2}
 @media(min-width:801px){.sw-daily-overlay .sw-md-dialog{width:min(100%,760px);max-height:82dvh}.sw-daily-overlay .sw-md-body{padding:8px 12px}.sw-daily-overlay td,.sw-daily-overlay th{padding:6px 7px}.sw-daily-overlay #swDailyDetail th:nth-child(2),.sw-daily-overlay #swDailyDetail td:nth-child(2){text-align:left}}
 @media(max-width:800px){#rsFullOverlay .rs-full-dialog{width:100%;max-height:88dvh;border-radius:12px 12px 0 0;padding:10px 10px max(12px,env(safe-area-inset-bottom))}#rsFullOverlay .rs-full-controls{grid-template-columns:minmax(0,1fr) minmax(92px,110px) auto}#rsFullOverlay .rs-full-controls :is(input,select){font-size:16px;min-height:40px}#rsFullOverlay .dense-card{width:100%;text-align:left} .rs-page-nav button{min-height:40px}}
+</style>
+<style id="sw-cutoff-visible-v1">
+#salesKpis #salesKpiHint:not([hidden]),#supplier #supplierCutoffHint:not([hidden]),#supplier #supplierMobileCutoffHint:not([hidden]){display:block!important;font-size:calc(11px * var(--sw-body,1));line-height:1.35;margin-top:3px;color:var(--k-hl,#f4dc77)}
+#salesKpis #salesKpiHint[hidden],#supplierCutoffHint[hidden],#supplierMobileCutoffHint[hidden]{display:none!important}
+@media(max-width:800px){#salesKpis #salesKpiHint:not([hidden]){flex-basis:100%;margin:0;font-size:calc(11px * var(--sw-body,1))}}
 </style>
 </body>
 </html>
