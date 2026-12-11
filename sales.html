@@ -1205,13 +1205,43 @@ function getKpiDataForActiveTab(){
  return filteredData;
 }
 
+
+let salesCutoffByMonth=Object.create(null);
+function renderSalesCutoff(){
+ const el=document.getElementById("salesKpiHint");
+ const y=Number(document.getElementById("startYear").value),m=Number(document.getElementById("startMonth").value);
+ const ey=Number(document.getElementById("endYear").value),em=Number(document.getElementById("endMonth").value);
+ const now=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit"}).formatToParts(new Date());
+ const cy=Number(now.find(p=>p.type==="year").value),cm=Number(now.find(p=>p.type==="month").value);
+ const key=y+"-"+String(m).padStart(2,"0");
+ const date=(y===ey&&m===em&&y===cy&&m===cm)?salesCutoffByMonth[key]:null;
+ el.hidden=!date;
+ el.textContent=date?date.slice(5).replace("-",".")+" 기준":"";
+}
+async function loadSalesCutoff(){
+ try{
+  const url="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/export?format=csv&gid=20261211&range=A1%3AB100";
+  const response=await fetch(url,{cache:"no-store"});if(!response.ok)return;
+  const raw=await response.text();if(/^\s*</.test(raw))return;
+  const rows=parseCSV(raw);if(rows[0]?.[0]!=="집계 연월"||rows[0]?.[1]!=="집계 기준일")return;
+  const next=Object.create(null);
+  for(const row of rows.slice(1)){
+   const key=String(row[0]||"").trim(),date=String(row[1]||"").trim();
+   if(!/^\d{4}-\d{2}$/.test(key)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date.slice(0,7)!==key)continue;
+   const parsed=new Date(date+"T00:00:00Z");if(Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)continue;
+   next[key]=date;
+  }
+  salesCutoffByMonth=next;renderSalesCutoff();
+ }catch(e){console.warn("매출 집계 기준일 조회 실패",e);}
+}
+
 function updateKpis(){
  const kpiData=getKpiDataForActiveTab();
  document.getElementById("totalSales").textContent=money(sum(kpiData,"sales"));
  document.getElementById("totalCollection").textContent=money(sum(kpiData,"collection"));
  document.getElementById("totalUnpaid").textContent=money(Object.values(latestUnpaidByCustomer(kpiData)).reduce((a,b)=>a+b,0));
  document.getElementById("totalCustomers").textContent=new Set(kpiData.map(d=>d.customer)).size.toLocaleString("ko-KR")+"개";
- document.getElementById("salesKpiHint").hidden=true;
+ renderSalesCutoff();
 }
 
 function aggregateBy(arr,key){
@@ -2009,5 +2039,6 @@ window.swBindSheetGesture=function(overlay,dialog,close,isActive){
 })();
 </script>
 <style>#regionSalesDetail [hidden]{display:none!important}#regionSalesDetail .rs-full-open{margin-top:auto!important}</style>
+<script>loadSalesCutoff();</script>
 </body>
 </html>
