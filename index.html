@@ -2505,8 +2505,7 @@ function renderPayments() {
  mobile.innerHTML = results.map(item => `
   <div class="payment-card">
    <div class="payment-card-date">${escapeHTML(item.date || "-")}</div>
-   <div class="payment-card-customer">${escapeHTML(item.customer || "거래처명 없음")}</div>
-   <div class="payment-card-amount">${formatPaymentAmount(item.amount)}</div>
+   <div class="payment-card-main"><div class="payment-card-customer">${escapeHTML(item.customer || "거래처명 없음")}</div><div class="payment-card-amount">${formatPaymentAmount(item.amount)}</div></div>
    ${item.note ? `<div class="payment-card-note">비고 : ${escapeHTML(item.note)}</div>` : ""}
   </div>
  `).join("");
@@ -2771,5 +2770,12 @@ function openOrderHistory(index,trigger){
 }
 function closeOrderHistory(){const o=document.getElementById("ohOverlay");if(o.hidden)return;o.hidden=true;document.documentElement.style.overflow=ohPreviousOverflow;ohFocus?.focus({preventScroll:true});}
 {const o=document.getElementById("ohOverlay");document.getElementById("orderScreen").addEventListener("click",e=>{const b=e.target.closest("[data-oh-index]");if(b)openOrderHistory(Number(b.dataset.ohIndex),b);});o.addEventListener("click",e=>{if(e.target===o)closeOrderHistory();});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!o.hidden)closeOrderHistory();});window.swBindSheetGesture?.(o,document.getElementById("ohDialog"),closeOrderHistory,()=>!o.hidden);}
-</script></body>
+</script><style id="sw-payment-inline">
+.payment-card-main{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.payment-card-main .payment-card-customer{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
+.payment-card-main .payment-card-amount{flex:none;white-space:nowrap;margin:0!important;text-align:right;font-size:calc(clamp(14px,4.3vw,19px) * var(--sw-money,1));font-variant-numeric:tabular-nums}
+.payment-card-date{margin-bottom:4px}
+.payment-card-note{margin-top:5px;padding-top:5px}
+.payment-card{padding:calc(9px * var(--sw-row,1));margin-bottom:5px}
+</style></body>
 </html>
