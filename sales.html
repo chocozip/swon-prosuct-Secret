@@ -1647,7 +1647,7 @@ function closeCustomerMobile(){document.querySelector(".customer-workspace").cla
 function showCustomerDaily(name){chosenCustomer23=name;chosenCustomerMonth23=null;document.querySelector(".customer-workspace").classList.add("detail-open");document.querySelectorAll("#customerTable [data-customer],#customerCards [data-customer]").forEach(el=>el.classList.toggle("selected",el.dataset.customer===name));renderCustomerDetail23();syncWorkspaceHeights();if(window.innerWidth<=800)window.swMobileDetails?.open("customer");}
 function customerBalance23(name,k){const end=new Date(Math.floor((k-1)/12),(k-1)%12+1,0);let total=0;for(const records of balancesByCode.values()){if(records[0]?.customer!==name)continue;let lo=0,hi=records.length;while(lo<hi){const mid=(lo+hi)>>1;if(records[mid].date<=end)lo=mid+1;else hi=mid;}if(lo)total+=records[lo-1].unpaid;}return total;}
 function renderCustomerDetail23(){const name=chosenCustomer23,base=customerRows23().filter(d=>d.customer===name),[sy,sm,ey,em]=supplierRange(),start=sy*12+sm,end=ey*12+em,all=salesData.filter(d=>d.customer===name),prev=all.filter(d=>{const k=d.year*12+d.date.getMonth()+1;return k>=start-12&&k<=end-12;});const meta=customerMap[name]||{};document.getElementById("customerSelectedName").textContent=name||"거래처 없음";document.getElementById("customerSelectedMeta").textContent=name?`${meta.region||"기타"}`:"";document.getElementById("customerMetrics").innerHTML=metricHTML([["총 매출액",money(sum(base,"sales"))],["총 수금액",money(sum(base,"collection"))],["미수금 잔액",money(name?customerBalance23(name,end):0)],["전년 동기 대비",changeInfo(sum(base,"sales"),prev.length?sum(prev,"sales"):null).rate]]);const cmp=comparisonScope(all,ey,"quarter");document.getElementById("customerYears").innerHTML=cmp.years.map((y,i)=>`<div class="summary-card"><div class="summary-year">${y}년</div><div class="summary-value">${compact(cmp.totals[i])}원</div><div class="summary-change ${changeInfo(cmp.totals[i],i?cmp.totals[i-1]:null).className}">${changeInfo(cmp.totals[i],i?cmp.totals[i-1]:null).rate}</div></div>`).join("");setChart("customerTrend",{type:"bar",data:{labels:cmp.labels,datasets:cmp.datasets.map((d,i)=>({...d,backgroundColor:["#0d9488","#8b5cf6","#2563eb"][i],borderRadius:3}))},options:{plugins:{legend:{position:"bottom",labels:{boxWidth:10}}}}});const groups=detailGroups(base,"month").reverse();if(!groups.some(g=>g.key===chosenCustomerMonth23))chosenCustomerMonth23=groups[0]?.key??null;document.getElementById("customerMonthTable").innerHTML=groups.map(g=>`<tr class="clickable ${g.key===chosenCustomerMonth23?'selected':''}" onclick="selectCustomerMonth23(${g.key})"><td>${g.label} ›</td><td class="amount">${money(g.sales)}</td><td>${money(g.collection)}</td><td>${money(name?customerBalance23(name,g.end):0)}</td></tr>`).join("");document.getElementById("customerMonthCards").innerHTML=groups.map(g=>denseCard({...g,unpaid:name?customerBalance23(name,g.end):0},`data-month="${g.key}"`,`selectCustomerMonth23(${g.key})`,g.key===chosenCustomerMonth23)).join("");renderCustomerRecords23();}
-function selectCustomerMonth23(k){chosenCustomerMonth23=k;renderCustomerDetail23();if(window.innerWidth<=800)window.swMobileDetails?.open("daily");syncWorkspaceHeights();}
+function selectCustomerMonth23(k){chosenCustomerMonth23=k;renderCustomerDetail23();window.swMobileDetails?.open("daily");syncWorkspaceHeights();}
 function renderCustomerRecords23(){const name=chosenCustomer23,k=chosenCustomerMonth23,arr=detailData.filter(d=>d.customer===name&&d.year*12+d.date.getMonth()+1===k).sort((a,b)=>b.date-a.date);const label=k?`${Math.floor((k-1)/12)}년 ${(k-1)%12+1}월`:"";document.getElementById("dailyTitle").textContent=label+" 매출 상세 (과거 월별 / 현재 일별)";const date=d=>d.historical?d.month+" (월계)":d.month+"-"+String(d.date.getDate()).padStart(2,"0");document.getElementById("dailyTable").innerHTML=arr.map(d=>`<tr><td>${date(d)}</td><td>${esc(d.customer)} · ${esc(d.code)}</td><td class="amount">${money(d.sales)}</td><td>${money(d.collection)}</td><td>${money(d.unpaid)}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">내역이 없습니다.</td></tr>';document.getElementById("dailyCards").innerHTML=arr.map(d=>denseCard({...d,customer:"",region:"",label:date(d)},"","",false,"코드 "+d.code)).join("")||"내역이 없습니다.";}
 function syncWorkspaceHeights(){requestAnimationFrame(()=>{for(const [pair,detail] of [[".customer-workspace",".customer-detail"],[".supplier-workspace",".supplier-analysis"]]){const p=document.querySelector(pair),d=p?.querySelector(detail);if(!p||!d||!d.offsetHeight)return;p.style.setProperty("--workspace-height",d.offsetHeight+"px");}});}
 window.addEventListener("resize",syncWorkspaceHeights);
@@ -1894,7 +1894,7 @@ window.swBindSheetGesture=function(overlay,dialog,close,isActive){
  ['period','#periodCompareTable','기간별 매출 비교','기간별 실적 상세보기',e=>e.closest('.panel')],
  ['customer','#customerDetailPanel','거래처 상세',null],
  ['customerMonth','#customerMonthTable','월별 실적 상세','월별 실적 상세보기',e=>e.closest('.inner-panel')],
- ['daily','#swDailyDetail','일별 매출 상세','매출 내역 상세보기'],
+ ['daily','#swDailyDetail','일별 매출 상세',null],
  ['supplier','.supplier-analysis','매입사 상세',null],
  ['supplierMonth','.supplier-monthly','월별 매출 상세','월별 매출 상세보기'],
  ['supplierExtra','.supplier-insights','추가 매출 분석',null]
@@ -1903,7 +1903,7 @@ window.swBindSheetGesture=function(overlay,dialog,close,isActive){
   const raw=find(selector),target=resolve&&raw?resolve(raw):raw;if(!target)continue;
   const section=target.closest('.section');if(!section)continue;
   const anchor=document.createComment('sw-detail-'+key);target.before(anchor);target.classList.add('sw-md-target');
-  const overlay=document.createElement('div');overlay.className='sw-md-overlay';overlay.hidden=true;
+  const overlay=document.createElement('div');overlay.className='sw-md-overlay'+(key==='daily'?' sw-daily-overlay':'');overlay.hidden=true;
   overlay.innerHTML='<section class="sw-md-dialog" role="dialog" aria-modal="true" aria-labelledby="sw-md-title-'+key+'"><header class="sw-md-head"><div class="sw-md-grip" aria-hidden="true"></div><div class="sw-md-titlebar"><h2 id="sw-md-title-'+key+'"></h2><button type="button" class="sw-md-close">닫기</button></div></header><div class="sw-md-body"></div></section>';
   document.body.append(overlay);
   const item=map[key]={key,target,anchor,overlay,title,section,body:overlay.querySelector('.sw-md-body'),heading:overlay.querySelector('h2')};
@@ -1912,7 +1912,7 @@ window.swBindSheetGesture=function(overlay,dialog,close,isActive){
  }
  function resizeCharts(){requestAnimationFrame(()=>requestAnimationFrame(()=>{if(typeof charts!=='undefined')for(const c of Object.values(charts)){if(c?.canvas?.offsetWidth)c.resize?.();}}));}
  function titleFor(item){const ids={region:'regionDetailTitle',regionSales:'regionSalesDetailTitle',customer:'customerSelectedName',daily:'dailyTitle',supplier:'supplierSelectedName',supplierMonth:'supplierDetailTitle',period:'periodCompareTitle'};const v=ids[item.key]&&document.getElementById(ids[item.key])?.textContent?.trim();return v||item.title;}
- function open(key,trigger){const item=map[key];if(!mobile()||!item||!item.section.classList.contains('active'))return;
+ function open(key,trigger){const item=map[key];if((!mobile()&&key!=='daily')||!item||!item.section.classList.contains('active'))return;
   if(stack.includes(item)){while(stack.at(-1)!==item)close();item.heading.textContent=titleFor(item);resizeCharts();return;}
   const parent=stack.at(-1);if(parent&&!stack.some(x=>x.target.contains(item.anchor)))closeAll(false);
   item.focus=trigger||document.activeElement;item.heading.textContent=titleFor(item);item.target.classList.add('sw-md-active');item.body.append(item.target);
@@ -1933,7 +1933,7 @@ window.swBindSheetGesture=function(overlay,dialog,close,isActive){
  window.swDismissTopSheet=()=>{if(stack.length){close();return true;}const shown=document.querySelector('.sw-overlay:not([hidden])');if(shown){window.swCloseDisplay?.();return true;}return false;};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stack.length){e.preventDefault();e.stopImmediatePropagation();close();}},true);
  document.addEventListener('click',e=>{if(e.target.closest('.nav button'))closeAll();},true);
- window.addEventListener('resize',()=>{if(!mobile())closeAll(false);},true);
+ window.addEventListener('resize',()=>{if(!mobile()&&stack.some(item=>item.key!=='daily'))closeAll(false);},true);
  const prevClose=window.swCloseDisplay;window.swCloseDisplay=()=>{closeAll();prevClose?.();};
 })();
 </script>
@@ -2058,6 +2058,26 @@ window.swBindSheetGesture=function(overlay,dialog,close,isActive){
 #customerDetailPanel .month-table :is(th,td){padding-top:calc(5px * var(--sw-row,1));padding-bottom:calc(5px * var(--sw-row,1));line-height:1.35}
 #customerDetailPanel .month-table thead{position:static}
 @media(max-width:800px){#customerDetailPanel #customerYears+.chart-wrap{height:150px}#customerMonthCards{max-height:none!important;overflow:visible!important}#customerDetailPanel .inner-panel{padding:8px}}
+</style>
+<style id="sw-daily-popup-v1">
+#swDailyDetail:not(.sw-md-active){display:none!important}
+.sw-daily-overlay #swDailyDetail{display:block!important;min-width:0;width:100%}
+.sw-daily-overlay #dailyTitle,.sw-daily-overlay .detail-divider{display:none!important}
+.sw-daily-overlay #swDailyDetail>.table-wrap{height:auto;max-height:none!important;overflow:visible!important}
+html.sw-md-lock,html.sw-md-lock body{overflow:hidden!important;overscroll-behavior:none}
+@media(min-width:801px){
+.sw-daily-overlay:not([hidden]){position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#192d4366;padding:16px;overscroll-behavior:contain}
+.sw-daily-overlay .sw-md-dialog{width:min(100%,960px);max-height:88vh;background:white;color:#293748;border-radius:9px;border:1px solid #dce3ea;display:flex;flex-direction:column;overflow:hidden;min-width:0;box-shadow:0 12px 44px #24354925}
+.sw-daily-overlay .sw-md-head{padding:10px 14px;border-bottom:1px solid #dce3ea;flex:none}
+.sw-daily-overlay .sw-md-titlebar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sw-daily-overlay .sw-md-titlebar h2{font-size:16px;margin:0;overflow-wrap:anywhere}
+.sw-daily-overlay .sw-md-close{border:1px solid #d5e2ef;background:#edf3f9;border-radius:5px;color:#345b83;padding:7px 12px;font-weight:700;cursor:pointer}
+.sw-daily-overlay .sw-md-body{padding:12px;min-height:0;overflow-y:auto;overflow-x:hidden}
+.sw-daily-overlay .table-wrap{display:block!important;min-width:0}
+.sw-daily-overlay .cards{display:none!important}
+.sw-daily-overlay table{width:100%;min-width:0!important;table-layout:fixed}
+.sw-daily-overlay :is(th,td){white-space:normal!important;overflow-wrap:anywhere;min-width:0!important}
+}
 </style>
 </body>
 </html>
