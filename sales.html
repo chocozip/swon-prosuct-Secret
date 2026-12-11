@@ -802,7 +802,7 @@ select:focus-visible,
 <div hidden="" id="supplierContent">
 
 
-<div id="supplierMobileOverview" class="supplier-mobile-overview" hidden><div class="kpi supplier-mobile-total"><div class="label">전체 매입사 총 매출액</div><div class="value" id="supplierMobileSales">0원</div><div class="hint" id="supplierMobilePeriod"></div></div><div id="supplierMobileShare"></div></div><div class="supplier-workspace balanced-pair"><div class="panel supplier-list"><h3>매입사 목록</h3><input class="detail-search" id="supplierListSearch" oninput="filterSupplierList()" placeholder="매입사 검색" type="search"/><button class="all-supplier" onclick="selectSupplier('')" type="button">전체 매입사 보기</button><div class="supplier-rank" id="supplierRank"></div><div class="small-note">전체 매입사 기준 · 항목 선택 시 해당 매입사 상세 조회</div></div><div class="supplier-analysis"><button class="supplier-mobile-back btn" type="button" onclick="selectSupplier('')">‹ 전체 매입사 목록</button><div class="selection-banner"><h3 id="supplierSelectedName">전체 매입사</h3><div id="supplierSelectedMeta"></div></div><div class="supplier-kpis"><div class="kpi"><div class="label">선택 매입사 매출액</div><div class="value" id="supplierSales">0원</div><div class="hint" id="supplierChange"></div></div><div class="kpi"><div class="label">건수</div><div class="value" id="supplierQty">0</div></div><div class="kpi"><div class="label">선택 매입사 순위</div><div class="value" id="supplierTop">-</div></div><div class="kpi"><div class="label">월평균 매출액</div><div class="value" id="supplierAverage">—</div></div></div><div class="supplier-visuals"><div class="panel supplier-trend"><h3>최근 3개년 매출 비교</h3><div class="summary-grid" id="supplierYears"></div><div class="chart-wrap"><canvas id="supplierTrend"></canvas></div><div class="small-note">조회 종료 연도 기준 최근 3개년 · 여러 연도 선택 시 1월~종료 월 비교</div></div><div class="panel supplier-share"><h3>매입사별 매출 비중</h3><div class="chart-wrap"><canvas id="supplierDonut"></canvas></div><div class="supplier-legend" id="supplierLegend"></div><div class="small-note" id="supplierDonutNote"></div></div></div><div class="supplier-bottom"><div class="panel compact-table supplier-monthly"><h3 id="supplierDetailTitle">월별 매출 상세</h3><div class="table-wrap"><table><thead><tr><th>기간</th><th>매출액</th><th>건수</th><th>전년 동월</th><th>증감률</th></tr></thead><tbody id="supplierDetailTable"></tbody></table></div><div class="cards" id="supplierDetailCards"></div></div><button class="supplier-extra-toggle" type="button" aria-expanded="false" onclick="toggleSupplierExtra(this)">추가 매출 분석 ▾</button><div class="supplier-insights"><div class="panel"><h3>주요 지표 요약</h3><div class="insight-grid" id="supplierInsights"></div></div><div class="panel"><h3>월별 매출 순위 TOP 5</h3><div id="supplierMonthRank"></div></div></div></div></div></div></div>
+<div id="supplierMobileOverview" class="supplier-mobile-overview" hidden><div class="kpi supplier-mobile-total"><div class="label">전체 매입사 총 매출액</div><div class="value" id="supplierMobileSales">0원</div><div class="hint" id="supplierMobilePeriod"></div><div class="hint" id="supplierMobileCutoffHint" hidden></div></div><div id="supplierMobileShare"></div></div><div class="supplier-workspace balanced-pair"><div class="panel supplier-list"><h3>매입사 목록</h3><input class="detail-search" id="supplierListSearch" oninput="filterSupplierList()" placeholder="매입사 검색" type="search"/><button class="all-supplier" onclick="selectSupplier('')" type="button">전체 매입사 보기</button><div class="supplier-rank" id="supplierRank"></div><div class="small-note">전체 매입사 기준 · 항목 선택 시 해당 매입사 상세 조회</div></div><div class="supplier-analysis"><button class="supplier-mobile-back btn" type="button" onclick="selectSupplier('')">‹ 전체 매입사 목록</button><div class="selection-banner"><h3 id="supplierSelectedName">전체 매입사</h3><div id="supplierSelectedMeta"></div></div><div class="supplier-kpis"><div class="kpi"><div class="label">선택 매입사 매출액</div><div class="value" id="supplierSales">0원</div><div class="hint" id="supplierChange"></div><div class="hint" id="supplierCutoffHint" hidden></div></div><div class="kpi"><div class="label">건수</div><div class="value" id="supplierQty">0</div></div><div class="kpi"><div class="label">선택 매입사 순위</div><div class="value" id="supplierTop">-</div></div><div class="kpi"><div class="label">월평균 매출액</div><div class="value" id="supplierAverage">—</div></div></div><div class="supplier-visuals"><div class="panel supplier-trend"><h3>최근 3개년 매출 비교</h3><div class="summary-grid" id="supplierYears"></div><div class="chart-wrap"><canvas id="supplierTrend"></canvas></div><div class="small-note">조회 종료 연도 기준 최근 3개년 · 여러 연도 선택 시 1월~종료 월 비교</div></div><div class="panel supplier-share"><h3>매입사별 매출 비중</h3><div class="chart-wrap"><canvas id="supplierDonut"></canvas></div><div class="supplier-legend" id="supplierLegend"></div><div class="small-note" id="supplierDonutNote"></div></div></div><div class="supplier-bottom"><div class="panel compact-table supplier-monthly"><h3 id="supplierDetailTitle">월별 매출 상세</h3><div class="table-wrap"><table><thead><tr><th>기간</th><th>매출액</th><th>건수</th><th>전년 동월</th><th>증감률</th></tr></thead><tbody id="supplierDetailTable"></tbody></table></div><div class="cards" id="supplierDetailCards"></div></div><button class="supplier-extra-toggle" type="button" aria-expanded="false" onclick="toggleSupplierExtra(this)">추가 매출 분석 ▾</button><div class="supplier-insights"><div class="panel"><h3>주요 지표 요약</h3><div class="insight-grid" id="supplierInsights"></div></div><div class="panel"><h3>월별 매출 순위 TOP 5</h3><div id="supplierMonthRank"></div></div></div></div></div></div></div>
 </section>
 </div>
 </div>
@@ -1206,33 +1206,32 @@ function getKpiDataForActiveTab(){
 }
 
 
-let salesCutoffByMonth=Object.create(null);
+const salesCutoffs={sales:"",supplier:""};
 function renderSalesCutoff(){
- const el=document.getElementById("salesKpiHint");
  const y=Number(document.getElementById("startYear").value),m=Number(document.getElementById("startMonth").value);
  const ey=Number(document.getElementById("endYear").value),em=Number(document.getElementById("endMonth").value);
  const now=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit"}).formatToParts(new Date());
  const cy=Number(now.find(p=>p.type==="year").value),cm=Number(now.find(p=>p.type==="month").value);
- const key=y+"-"+String(m).padStart(2,"0");
- const date=(y===ey&&m===em&&y===cy&&m===cm)?salesCutoffByMonth[key]:null;
- el.hidden=!date;
- el.textContent=date?date.slice(5).replace("-",".")+" 기준":"";
+ const key=y+"-"+String(m).padStart(2,"0"),current=y===ey&&m===em&&y===cy&&m===cm;
+ const supplier=document.querySelector(".nav button.active")?.dataset.tab==="supplier";
+ function show(id,date){const el=document.getElementById(id);if(!el)return;const valid=current&&date.slice(0,7)===key;el.hidden=!valid;el.textContent=valid?date.slice(5).replace("-",".")+" 기준":"";}
+ show("salesKpiHint",salesCutoffs[supplier?"supplier":"sales"]);
+ show("supplierCutoffHint",salesCutoffs.supplier);
+ show("supplierMobileCutoffHint",salesCutoffs.supplier);
 }
 async function loadSalesCutoff(){
+ await Promise.all([["sales",SALES_GID,"H1:I1"],["supplier",SUPPLIER_GID,"F1:G1"]].map(async ([kind,gid,range])=>{
  try{
-  const url="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/export?format=csv&gid=20261211&range=A1%3AB100";
-  const response=await fetch(url,{cache:"no-store"});if(!response.ok)return;
-  const raw=await response.text();if(/^\s*</.test(raw))return;
-  const rows=parseCSV(raw);if(rows[0]?.[0]!=="집계 연월"||rows[0]?.[1]!=="집계 기준일")return;
-  const next=Object.create(null);
-  for(const row of rows.slice(1)){
-   const key=String(row[0]||"").trim(),date=String(row[1]||"").trim();
-   if(!/^\d{4}-\d{2}$/.test(key)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date.slice(0,7)!==key)continue;
-   const parsed=new Date(date+"T00:00:00Z");if(Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)continue;
-   next[key]=date;
-  }
-  salesCutoffByMonth=next;renderSalesCutoff();
+ const response=await fetch("https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/export?format=csv&gid="+gid+"&range="+encodeURIComponent(range),{cache:"no-store"});
+ if(!response.ok)return;
+ const raw=await response.text();if(/^\s*</.test(raw))return;
+ const row=parseCSV(raw)[0];if(row?.[0]?.trim()!=="집계 기준일")return;
+ const date=String(row[1]||"").trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+ const parsed=new Date(date+"T00:00:00Z");if(Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)return;
+ salesCutoffs[kind]=date;
  }catch(e){console.warn("매출 집계 기준일 조회 실패",e);}
+ }));
+ renderSalesCutoff();
 }
 
 function updateKpis(){
@@ -2039,6 +2038,6 @@ window.swBindSheetGesture=function(overlay,dialog,close,isActive){
 })();
 </script>
 <style>#regionSalesDetail [hidden]{display:none!important}#regionSalesDetail .rs-full-open{margin-top:auto!important}</style>
-<script>loadSalesCutoff();</script>
+<style>#supplierCutoffHint[hidden],#supplierMobileCutoffHint[hidden]{display:none!important}</style><script>loadSalesCutoff();document.querySelectorAll(".nav button[data-tab]").forEach(b=>b.addEventListener("click",()=>queueMicrotask(renderSalesCutoff)));document.getElementById("supplierContent")&&new MutationObserver(()=>renderSalesCutoff()).observe(document.getElementById("supplierContent"),{attributes:true,attributeFilter:["hidden"]});</script>
 </body>
 </html>
