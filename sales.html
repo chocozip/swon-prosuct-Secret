@@ -2039,5 +2039,25 @@ window.swBindSheetGesture=function(overlay,dialog,close,isActive){
 </script>
 <style>#regionSalesDetail [hidden]{display:none!important}#regionSalesDetail .rs-full-open{margin-top:auto!important}</style>
 <style>#supplierCutoffHint[hidden],#supplierMobileCutoffHint[hidden]{display:none!important}</style><script>loadSalesCutoff();document.querySelectorAll(".nav button[data-tab]").forEach(b=>b.addEventListener("click",()=>queueMicrotask(renderSalesCutoff)));document.getElementById("supplierContent")&&new MutationObserver(()=>renderSalesCutoff()).observe(document.getElementById("supplierContent"),{attributes:true,attributeFilter:["hidden"]});</script>
+<style id="sw-customer-compact-v1">
+/* Customer detail: compact summary, unrestricted monthly table. */
+#customerDetailPanel{gap:6px}
+#customerDetailPanel .selection-banner{padding:calc(8px * var(--sw-box,1)) calc(11px * var(--sw-box,1))}
+#customerDetailPanel #customerMetrics{margin:0;gap:4px}
+#customerDetailPanel #customerMetrics>div{padding:calc(5px * var(--sw-box,1)) calc(7px * var(--sw-box,1))}
+#customerDetailPanel #customerMetrics span{margin-bottom:2px}
+#customerDetailPanel .inner-panel{padding:calc(8px * var(--sw-box,1));margin:0}
+#customerDetailPanel .inner-panel h3{margin:0 0 6px}
+#customerDetailPanel #customerYears{gap:5px;margin:0 0 5px}
+#customerDetailPanel #customerYears .summary-card{padding:calc(6px * var(--sw-box,1)) calc(8px * var(--sw-box,1));min-height:0}
+#customerDetailPanel #customerYears .summary-value{margin:2px 0;line-height:1.25}
+#customerDetailPanel #customerYears .summary-change{margin:2px 0 0;line-height:1.25}
+#customerDetailPanel #customerYears+.chart-wrap{height:clamp(135px,16vh,175px);min-height:0}
+#customerDetailPanel #customerYears~.small-note{display:none}
+#customerDetailPanel .month-table{height:auto!important;max-height:none!important;min-height:0;overflow:visible!important;flex:none}
+#customerDetailPanel .month-table :is(th,td){padding-top:calc(5px * var(--sw-row,1));padding-bottom:calc(5px * var(--sw-row,1));line-height:1.35}
+#customerDetailPanel .month-table thead{position:static}
+@media(max-width:800px){#customerDetailPanel #customerYears+.chart-wrap{height:150px}#customerMonthCards{max-height:none!important;overflow:visible!important}#customerDetailPanel .inner-panel{padding:8px}}
+</style>
 </body>
 </html>
