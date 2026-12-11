@@ -2479,6 +2479,7 @@ function renderPayments() {
   return !keyword || searchTarget.includes(keyword);
  });
 
+ paymentHistoryVisibleRows=results;
  document.getElementById("paymentCount").textContent =
   results.length.toLocaleString("ko-KR");
 
@@ -2492,18 +2493,18 @@ function renderPayments() {
  }
 
  /* PC 표 화면 */
- tbody.innerHTML = results.map(item => `
+ tbody.innerHTML = results.map((item,index) => `
   <tr>
    <td class="payment-date">${escapeHTML(item.date || "-")}</td>
    <td class="payment-amount">${formatPaymentAmount(item.amount)}</td>
-   <td class="payment-customer">${escapeHTML(item.customer || "-")}</td>
+   <td class="payment-customer"><button type="button" class="oh-product" data-ph-index="${index}">${escapeHTML(item.customer || "-")} ›</button></td>
    <td class="payment-note">${escapeHTML(item.note || "-")}</td>
   </tr>
  `).join("");
 
  /* 모바일 카드 화면 */
- mobile.innerHTML = results.map(item => `
-  <div class="payment-card">
+ mobile.innerHTML = results.map((item,index) => `
+  <div class="payment-card" role="button" tabindex="0" data-ph-index="${index}">
    <div class="payment-card-date">${escapeHTML(item.date || "-")}</div>
    <div class="payment-card-main"><div class="payment-card-customer">${escapeHTML(item.customer || "거래처명 없음")}</div><div class="payment-card-amount">${formatPaymentAmount(item.amount)}</div></div>
    ${item.note ? `<div class="payment-card-note">비고 : ${escapeHTML(item.note)}</div>` : ""}
@@ -2756,7 +2757,7 @@ document.addEventListener('click',e=>{
 <script>
 var orderHistoryVisibleRows=[];
 let ohFocus=null,ohPreviousOverflow="";
-function orderHistoryKey(v){return String(v??"").normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase();}
+function orderHistoryKey(v){return historyNameKey(v,false); }
 function openOrderHistory(index,trigger){
  const item=orderHistoryVisibleRows[index];if(!item||!orderHistoryKey(item.product))return;
  const sheet=currentOrderSheet,key=orderHistoryKey(item.product);
@@ -2777,5 +2778,34 @@ function closeOrderHistory(){const o=document.getElementById("ohOverlay");if(o.h
 .payment-card-date{margin-bottom:4px}
 .payment-card-note{margin-top:5px;padding-top:5px}
 .payment-card{padding:calc(9px * var(--sw-row,1));margin-bottom:5px}
-</style></body>
+</style><style>
+.payment-card[data-ph-index]{cursor:pointer}.payment-card[data-ph-index]:focus-visible{outline:2px solid #456b94}.payment-card-customer{color:var(--k-ink)}
+#phOverlay[hidden]{display:none!important}#phOverlay{position:fixed;inset:0;z-index:10000;background:#19243c77;display:flex;align-items:center;justify-content:center;padding:12px}
+#phDialog{background:white;color:#19243c;width:min(680px,100%);max-height:85dvh;display:flex;flex-direction:column;overflow:hidden;border-radius:8px;border:1px solid #dce2ea;min-width:0}
+.ph-total{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#edf2f7;font-size:13px}.ph-total strong{font-size:19px;font-variant-numeric:tabular-nums}.ph-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:8px 2px;border-bottom:1px solid #e2e8f0}.ph-row strong{text-align:right;font-variant-numeric:tabular-nums}.ph-row small{grid-column:1/-1;color:#64748b;overflow-wrap:anywhere}
+@media(max-width:800px){#phOverlay{align-items:flex-end;padding:0}#phDialog{width:100%;border-radius:12px 12px 0 0}}
+</style>
+<div id="phOverlay" hidden><section id="phDialog" role="dialog" aria-modal="true" aria-labelledby="phTitle"><div class="oh-grip"></div><header class="oh-head"><div><h3 id="phTitle"></h3><small>입금 이력</small></div><button type="button" class="oh-close" onclick="closePaymentHistory()">닫기</button></header><div class="ph-total"><span id="phCount"></span><strong id="phTotal"></strong></div><div class="oh-body" id="phRows"></div></section></div>
+<script>
+var paymentHistoryVisibleRows=[];
+function historyNameKey(value,customer){
+ let v=String(value??"").normalize("NFKC").toLowerCase().replace(/[\u200b-\u200d\ufeff]/g,"").trim();
+ if(customer)v=v.replace(/^(?:\(주\)|주식회사)\s*/,"").replace(/\s*(?:\(주\)|주식회사)$/,"");
+ return v.replace(/\s+/g,"");
+}
+let phFocus=null,phOverflow="";
+function openPaymentHistory(index,trigger){
+ const item=paymentHistoryVisibleRows[index];if(!item)return;
+ const key=historyNameKey(item.customer,true);if(!key)return;
+ const rows=paymentData.filter(r=>historyNameKey(r.customer,true)===key).slice().sort((a,b)=>(dateToNumber(b.date)||0)-(dateToNumber(a.date)||0));
+ const total=rows.reduce((n,r)=>n+(Number(String(r.amount??"").replace(/[^0-9.\-]/g,""))||0),0);
+ document.getElementById("phTitle").textContent=item.customer;
+ document.getElementById("phCount").textContent=rows.length.toLocaleString("ko-KR")+"건 · 입금 합계";
+ document.getElementById("phTotal").textContent=formatPaymentAmount(total);
+ document.getElementById("phRows").innerHTML=rows.map(r=>'<div class="ph-row"><span>'+escapeHTML(r.date||"—")+'</span><strong>'+formatPaymentAmount(r.amount)+'</strong>'+(r.note||r.customer!==item.customer?'<small>'+escapeHTML([r.customer!==item.customer?r.customer:"",r.note].filter(Boolean).join(" · "))+'</small>':'')+'</div>').join("");
+ const o=document.getElementById("phOverlay");phFocus=trigger;phOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow="hidden";o.hidden=false;document.getElementById("phRows").scrollTop=0;o.querySelector("button").focus({preventScroll:true});
+}
+function closePaymentHistory(){const o=document.getElementById("phOverlay");if(o.hidden)return;o.hidden=true;document.documentElement.style.overflow=phOverflow;phFocus?.focus({preventScroll:true});}
+{const screen=document.getElementById("paymentScreen"),o=document.getElementById("phOverlay");screen.addEventListener("click",e=>{const b=e.target.closest("[data-ph-index]");if(b)openPaymentHistory(Number(b.dataset.phIndex),b);});screen.addEventListener("keydown",e=>{const b=e.target.closest(".payment-card[data-ph-index]");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openPaymentHistory(Number(b.dataset.phIndex),b);}});o.addEventListener("click",e=>{if(e.target===o)closePaymentHistory();});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!o.hidden)closePaymentHistory();});window.swBindSheetGesture?.(o,document.getElementById("phDialog"),closePaymentHistory,()=>!o.hidden);}
+</script></body>
 </html>
