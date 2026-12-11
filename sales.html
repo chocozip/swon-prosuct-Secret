@@ -896,6 +896,8 @@ async function fetchSheet(gid,range){
  const rows=parseCSV(raw);
  const expected=[SUPPLIER_GID,SUPPLIER_HISTORY_GID].includes(gid)?"상품분류":"거래처코드";
  if(String(rows[0]?.[0]??'').trim()!==expected)throw new Error("시트 헤더 확인: "+gid);
+ if(gid===SALES_GID&&range==="A:I")readCutoffRows("sales",rows,7);
+ if(gid===SUPPLIER_GID&&range==="A:G")readCutoffRows("supplier",rows,5);
  return rows.slice(1);
 }
 const codeKey=v=>{const t=String(v??"").trim();return /^\d{1,4}$/.test(t)?t.padStart(3,"0"):"";};
@@ -976,7 +978,7 @@ function buildData(salesRows,historyRows,customerRows){
 }
 async function loadData(){
  try{
-  const [salesRows,historyRows,customerRows]=await Promise.all([fetchSheet(SALES_GID,"A:F"),fetchSheet(HISTORY_GID,"A:F"),fetchSheet(CUSTOMER_GID,"A:I")]);
+  const [salesRows,historyRows,customerRows]=await Promise.all([fetchSheet(SALES_GID,"A:I"),fetchSheet(HISTORY_GID,"A:F"),fetchSheet(CUSTOMER_GID,"A:I")]);
   buildData(salesRows,historyRows,customerRows);
   if(!salesData.length)throw new Error("유효한 매출 데이터가 없습니다.");
   initializeControls();
@@ -1214,29 +1216,20 @@ function renderSalesCutoff(){
  const cy=Number(now.find(p=>p.type==="year").value),cm=Number(now.find(p=>p.type==="month").value);
  const key=y+"-"+String(m).padStart(2,"0"),current=y===ey&&m===em&&y===cy&&m===cm;
  const supplier=document.querySelector(".nav button.active")?.dataset.tab==="supplier";
- function show(id,date){const el=document.getElementById(id);if(!el)return;const valid=current&&date.slice(0,7)===key;el.hidden=!valid;el.textContent=valid?date.slice(5).replace("-",".")+" 기준":"";}
+ function show(id,date){const el=document.getElementById(id);if(!el)return;const valid=current&&date.slice(0,7)===key;el.hidden=!valid;el.textContent=valid?date.slice(5).replace("-",".")+" 기준":"";el.style.setProperty("display",valid?"block":"none","important");}
  show("salesKpiHint",salesCutoffs[supplier?"supplier":"sales"]);
  show("supplierCutoffHint",salesCutoffs.supplier);
  show("supplierMobileCutoffHint",salesCutoffs.supplier);
 }
-async function loadSalesCutoff(){
- await Promise.all([["sales",SALES_GID,"H1:I2"],["supplier",SUPPLIER_GID,"F1:G2"]].map(async ([kind,gid,range])=>{
- try{
- const response=await fetch("https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/export?format=csv&gid="+gid+"&range="+encodeURIComponent(range),{cache:"no-store"});
- if(!response.ok)return;
- const raw=await response.text();if(/^\s*</.test(raw))return;
- const rows=parseCSV(raw);if(rows[0]?.[0]?.trim()!=="집계 기준일")return;
- const value=String(rows[1]?.[0]||rows[0]?.[1]||"").trim();
+function readCutoffRows(kind,rows,col){
+ const header=String(rows[0]?.[col]||"").trim();if(header!=="집계 기준일")return;
+ const value=String(rows[1]?.[col]||rows[0]?.[col+1]||"").trim();
  const m=value.match(/^(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?\.?$/);
  if(!m)return;
  const date=m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");
  const parsed=new Date(date+"T00:00:00Z");if(Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)return;
- salesCutoffs[kind]=date;
- }catch(e){console.warn("매출 집계 기준일 조회 실패",e);}
- }));
- renderSalesCutoff();
+ salesCutoffs[kind]=date;renderSalesCutoff();
 }
-
 function updateKpis(){
  const kpiData=getKpiDataForActiveTab();
  document.getElementById("totalSales").textContent=money(sum(kpiData,"sales"));
@@ -1667,7 +1660,7 @@ const supplierPalette=["#1b2540","#e0a800","#2f8f78","#c4513a","#6b7fa8","#8c6bb
 function supplierName(v){const n=String(v??"").trim();if(/^3m/i.test(n))return "3M";if(["아톰","아톰_펜탈","아톰_스매쉬","아톰스메쉬","아톰스매쉬"].includes(n.replace(/\s/g,"")))return "아톰";return n;}
 function aggregateSupplierRows(history,current){const groups=new Map();let rejected=0;for(const [rows,past] of [[history,true],[current,false]])for(const r of rows){const raw=String(r[0]??"").trim(),tag=String(r[1]??"").replace(/[,\s]/g,"");if(!raw||/^\[.*\]$/.test(raw)||/^\[.*\]$/.test(tag)||/^(총계|합계|월계|누계)$/.test(tag))continue;// validate both historical and current daily dates independently
 const m=tag.match(/^(\d{4})(\d{2})(\d{2})$/);if(!m){rejected++;continue;}const y=+m[1],mo=+m[2],day=+m[3],dt=new Date(y,mo-1,day);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==day||(past?(y<2013||y>HISTORY_END):y<=HISTORY_END)){rejected++;continue;}const name=supplierName(raw),key=JSON.stringify([name,y,mo]);if(!groups.has(key))groups.set(key,{name,year:y,month:mo,sales:0,qty:0});const g=groups.get(key);g.sales+=parseAmount(r[3]);g.qty+=parseAmount(r[2]);}return {rows:[...groups.values()],rejected};}
-async function loadSupplier(){if(supplierMonths)return supplierMonths;if(supplierPromise)return supplierPromise;supplierPromise=Promise.all([fetchSheet(SUPPLIER_HISTORY_GID,"A:D"),fetchSheet(SUPPLIER_GID,"A:D")]).then(([h,c])=>{const result=aggregateSupplierRows(h,c);supplierMonths=result;const sel=document.getElementById("supplierSelect");const names=[...new Set(result.rows.map(r=>r.name))].sort((a,b)=>a.localeCompare(b,"ko"));sel.replaceChildren(new Option("전체 매입사",""),...names.map(n=>new Option(n,n)));return result;}).finally(()=>{supplierPromise=null;});return supplierPromise;}
+async function loadSupplier(){if(supplierMonths)return supplierMonths;if(supplierPromise)return supplierPromise;supplierPromise=Promise.all([fetchSheet(SUPPLIER_HISTORY_GID,"A:D"),fetchSheet(SUPPLIER_GID,"A:G")]).then(([h,c])=>{const result=aggregateSupplierRows(h,c);supplierMonths=result;const sel=document.getElementById("supplierSelect");const names=[...new Set(result.rows.map(r=>r.name))].sort((a,b)=>a.localeCompare(b,"ko"));sel.replaceChildren(new Option("전체 매입사",""),...names.map(n=>new Option(n,n)));return result;}).finally(()=>{supplierPromise=null;});return supplierPromise;}
 async function renderOverviewSupplier(){
  const note=document.getElementById("overviewSupplierNote"),legend=document.getElementById("overviewSupplierLegend");
  if(!supplierMonths){note.textContent="매입사 데이터 불러오는 중…";try{await loadSupplier();}catch(e){note.textContent="매입사 데이터 조회 실패 · 새로고침하여 재시도";return;}}
@@ -2062,7 +2055,7 @@ window.swBindSheetGesture=function(overlay,dialog,close,isActive){
 })();
 </script>
 <style>#regionSalesDetail [hidden]{display:none!important}#regionSalesDetail .rs-full-open{margin-top:auto!important}</style>
-<style>#supplierCutoffHint[hidden],#supplierMobileCutoffHint[hidden]{display:none!important}</style><script>loadSalesCutoff();document.querySelectorAll(".nav button[data-tab]").forEach(b=>b.addEventListener("click",()=>queueMicrotask(renderSalesCutoff)));document.getElementById("supplierContent")&&new MutationObserver(()=>renderSalesCutoff()).observe(document.getElementById("supplierContent"),{attributes:true,attributeFilter:["hidden"]});</script>
+<style>#supplierCutoffHint[hidden],#supplierMobileCutoffHint[hidden]{display:none!important}</style><script>document.querySelectorAll(".nav button[data-tab]").forEach(b=>b.addEventListener("click",()=>queueMicrotask(renderSalesCutoff)));document.getElementById("supplierContent")&&new MutationObserver(()=>renderSalesCutoff()).observe(document.getElementById("supplierContent"),{attributes:true,attributeFilter:["hidden"]});</script>
 <style id="sw-customer-compact-v1">
 /* Customer detail: compact summary, unrestricted monthly table. */
 #customerDetailPanel{gap:6px}
