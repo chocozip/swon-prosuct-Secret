@@ -617,7 +617,7 @@ select:focus-visible,
 <div class="kpis" id="salesKpis">
 <div class="kpi">
 <div class="label">총 매출액</div>
-<div class="value" id="totalSales">0원</div><div class="hint" id="salesKpiHint" hidden></div>
+<div class="value" id="totalSales">0원</div><div id="salesKpiHint" class="sw-cutoff-date" hidden></div>
 </div>
 <div class="kpi green">
 <div class="label">총 수금액</div>
@@ -1212,8 +1212,8 @@ const salesCutoffs={sales:"",supplier:""};
 function renderSalesCutoff(){
  const y=Number(document.getElementById("startYear").value),m=Number(document.getElementById("startMonth").value);
  const ey=Number(document.getElementById("endYear").value),em=Number(document.getElementById("endMonth").value);
- const now=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit"}).formatToParts(new Date());
- const cy=Number(now.find(p=>p.type==="year").value),cm=Number(now.find(p=>p.type==="month").value);
+ const koreaNow=new Date(Date.now()+9*3600000);
+ const cy=koreaNow.getUTCFullYear(),cm=koreaNow.getUTCMonth()+1;
  const key=y+"-"+String(m).padStart(2,"0"),current=y===ey&&m===em&&y===cy&&m===cm;
  const supplier=document.querySelector(".nav button.active")?.dataset.tab==="supplier";
  function show(id,date){const el=document.getElementById(id);if(!el)return;const valid=current&&date.slice(0,7)===key;el.hidden=!valid;el.textContent=valid?date.slice(5).replace("-",".")+" 기준":"";el.style.setProperty("display",valid?"block":"none","important");}
@@ -1224,9 +1224,9 @@ function renderSalesCutoff(){
 function readCutoffRows(kind,rows,col){
  const header=String(rows[0]?.[col]||"").trim();if(header!=="집계 기준일")return;
  const value=String(rows[1]?.[col]||rows[0]?.[col+1]||"").trim();
- const m=value.match(/^(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?\.?$/);
- if(!m)return;
- const date=m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");
+ const m=value.match(/^(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?\.?$/),us=value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+ const date=m?m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0"):us?us[3]+"-"+us[1].padStart(2,"0")+"-"+us[2].padStart(2,"0"):/^\d{5}(?:\.0+)?$/.test(value)?new Date(Date.UTC(1899,11,30)+Number(value)*86400000).toISOString().slice(0,10):"";
+ if(!date)return;
  const parsed=new Date(date+"T00:00:00Z");if(Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)return;
  salesCutoffs[kind]=date;renderSalesCutoff();
 }
@@ -2122,5 +2122,8 @@ html.sw-md-lock,html.sw-md-lock body{overflow:hidden!important;overscroll-behavi
 #salesKpis #salesKpiHint[hidden],#supplierCutoffHint[hidden],#supplierMobileCutoffHint[hidden]{display:none!important}
 @media(max-width:800px){#salesKpis #salesKpiHint:not([hidden]){flex-basis:100%;margin:0;font-size:calc(11px * var(--sw-body,1))}}
 </style>
-</body>
+<style>
+#salesKpis #salesKpiHint.sw-cutoff-date:not([hidden]){display:block!important;color:#fce9a1!important;font-size:11px!important;line-height:1.4!important;opacity:1!important;visibility:visible!important;margin-top:3px}
+@media(max-width:800px){#salesKpis #salesKpiHint.sw-cutoff-date:not([hidden]){flex:0 0 100%!important;width:100%!important;text-align:right;margin:0!important}}
+</style></body>
 </html>
