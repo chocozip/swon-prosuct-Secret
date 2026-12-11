@@ -1857,17 +1857,18 @@ function renderOrders() {
    (!statusFilter || String(item.status).trim() === statusFilter);
  });
  data = sortOrderData(data);
+ orderHistoryVisibleRows=data;
  if (data.length === 0) {
   tbody.innerHTML = '<tr><td colspan="7" class="empty">조회된 발주 내역이 없습니다.</td></tr>';
   mobileList.innerHTML = '<div class="empty">조회된 발주 내역이 없습니다.</div>';
   return;
  }
- tbody.innerHTML = data.map(item => {
+ tbody.innerHTML = data.map((item,index) => {
   const statusClass = getOrderStatusClass(item.status);
   return `<tr>
    <td><span class="order-status ${statusClass}">${escapeHTML(item.status)}</span></td>
    <td>${escapeHTML(item.orderDate)}</td>
-   <td style="text-align:left;">${escapeHTML(item.product)}</td>
+   <td style="text-align:left;"><button type="button" class="oh-product" data-oh-index="${index}">${escapeHTML(item.product)} <span aria-hidden="true">›</span></button></td>
    <td>${escapeHTML(item.quantity)}</td>
    <td>${escapeHTML(item.unit)}</td>
    <td>${escapeHTML(item.arrivalDate)}</td>
@@ -1875,7 +1876,7 @@ function renderOrders() {
   </tr>`;
  }).join("");
 
- mobileList.innerHTML = data.map(item => {
+ mobileList.innerHTML = data.map((item,index) => {
   const statusClass = getOrderStatusClass(item.status);
   return `<div class="order-card">
    <div class="card-line1">
@@ -1883,7 +1884,7 @@ function renderOrders() {
     <span class="card-arrival">도착 ${escapeHTML(item.arrivalDate || "-")}</span>
    </div>
    <div class="card-line2">
-    <div class="card-product">${escapeHTML(item.product || "상품명 없음")}</div>
+    <button type="button" class="card-product oh-product" data-oh-index="${index}">${escapeHTML(item.product || "상품명 없음")} <span aria-hidden="true">›</span></button>
     <div class="card-quantity">${escapeHTML(item.quantity || "-")} ${escapeHTML(item.unit || "")}</div>
    </div>
    <div class="card-line3">
@@ -2744,5 +2745,31 @@ document.addEventListener('click',e=>{
  try{if(frame.contentWindow?.swDismissTopSheet?.()){e.preventDefault();e.stopImmediatePropagation();}}catch(err){}
 },true);
 </script>
-</body>
+<style>
+.oh-product{border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer;overflow-wrap:anywhere;max-width:100%}.oh-product span{color:#64748b}.oh-product:hover{text-decoration:underline}
+#ohOverlay[hidden]{display:none!important}#ohOverlay{position:fixed;inset:0;z-index:10000;background:#19243c77;display:flex;align-items:center;justify-content:center;padding:12px}
+#ohDialog{background:white;color:#19243c;width:min(850px,100%);max-height:85dvh;display:flex;flex-direction:column;overflow:hidden;border:1px solid #dce2ea;border-radius:8px;min-width:0}
+.oh-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid #dce2ea}.oh-head h3{font-size:16px;margin:0;overflow-wrap:anywhere}.oh-head small{color:#64748b;font-size:12px}.oh-close{flex:none;background:#f5f7fa;border:1px solid #ccd5df;border-radius:5px;padding:7px 12px;font:inherit;cursor:pointer}
+.oh-body{padding:8px 12px;overflow:auto;min-height:0}.oh-body table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}.oh-body th,.oh-body td{padding:7px 4px;border-bottom:1px solid #e2e8f0;overflow-wrap:anywhere;text-align:left}.oh-body th{background:#edf1f5;position:sticky;top:0}.oh-body td:nth-child(3){font-weight:700}.oh-cards{display:none}.oh-entry{padding:8px 0;border-bottom:1px solid #e2e8f0}.oh-line{display:flex;justify-content:space-between;gap:6px;align-items:center}.oh-note{color:#64748b;font-size:12px;overflow-wrap:anywhere;margin-top:4px}
+@media(max-width:800px){#ohOverlay{align-items:flex-end;padding:0}#ohDialog{border-radius:12px 12px 0 0;width:100%;max-height:85dvh}.oh-body table{display:none}.oh-cards{display:block}.oh-head{padding:10px}.oh-body{padding:4px 10px max(12px,env(safe-area-inset-bottom))}.oh-grip{width:34px;height:4px;background:#aab5c3;border-radius:4px;margin:7px auto 0}.oh-close{min-height:36px}}
+</style>
+<div id="ohOverlay" hidden><section id="ohDialog" role="dialog" aria-modal="true" aria-labelledby="ohTitle"><div class="oh-grip"></div><header class="oh-head"><div><h3 id="ohTitle"></h3><small id="ohMeta"></small></div><button type="button" class="oh-close" onclick="closeOrderHistory()">닫기</button></header><div class="oh-body"><table><thead><tr><th>발주일</th><th>상태</th><th>수량</th><th>도착예정일</th><th>비고</th></tr></thead><tbody id="ohRows"></tbody></table><div class="oh-cards" id="ohCards"></div></div></section></div>
+<script>
+var orderHistoryVisibleRows=[];
+let ohFocus=null,ohPreviousOverflow="";
+function orderHistoryKey(v){return String(v??"").normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase();}
+function openOrderHistory(index,trigger){
+ const item=orderHistoryVisibleRows[index];if(!item||!orderHistoryKey(item.product))return;
+ const sheet=currentOrderSheet,key=orderHistoryKey(item.product);
+ const history=(orderData[sheet]||[]).filter(r=>orderHistoryKey(r.product)===key).slice().sort((a,b)=>(dateToNumber(b.orderDate)||0)-(dateToNumber(a.orderDate)||0));
+ const e=escapeHTML;
+ document.getElementById("ohTitle").textContent=item.product;
+ document.getElementById("ohMeta").textContent=sheet+" · 발주 이력 "+history.length+"건";
+ document.getElementById("ohRows").innerHTML=history.map(r=>'<tr><td>'+e(r.orderDate||"—")+'</td><td><span class="order-status '+getOrderStatusClass(r.status)+'">'+e(r.status||"—")+'</span></td><td>'+e(r.quantity??"—")+' '+e(r.unit||"")+'</td><td>'+e(r.arrivalDate||"—")+'</td><td>'+e(r.note||"—")+'</td></tr>').join("");
+ document.getElementById("ohCards").innerHTML=history.map(r=>'<div class="oh-entry"><div class="oh-line"><strong>'+e(r.orderDate||"—")+'</strong><span class="order-status '+getOrderStatusClass(r.status)+'">'+e(r.status||"—")+'</span></div><div class="oh-line"><strong>'+e(r.quantity??"—")+' '+e(r.unit||"")+'</strong><span>도착 '+e(r.arrivalDate||"—")+'</span></div>'+(r.note?'<div class="oh-note">'+e(r.note)+'</div>':'')+'</div>').join("");
+ const o=document.getElementById("ohOverlay");ohFocus=trigger;ohPreviousOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow="hidden";o.hidden=false;o.querySelector(".oh-body").scrollTop=0;o.querySelector(".oh-close").focus({preventScroll:true});
+}
+function closeOrderHistory(){const o=document.getElementById("ohOverlay");if(o.hidden)return;o.hidden=true;document.documentElement.style.overflow=ohPreviousOverflow;ohFocus?.focus({preventScroll:true});}
+{const o=document.getElementById("ohOverlay");document.getElementById("orderScreen").addEventListener("click",e=>{const b=e.target.closest("[data-oh-index]");if(b)openOrderHistory(Number(b.dataset.ohIndex),b);});o.addEventListener("click",e=>{if(e.target===o)closeOrderHistory();});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!o.hidden)closeOrderHistory();});window.swBindSheetGesture?.(o,document.getElementById("ohDialog"),closeOrderHistory,()=>!o.hidden);}
+</script></body>
 </html>
