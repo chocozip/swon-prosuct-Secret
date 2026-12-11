@@ -623,7 +623,7 @@ select:focus-visible,
 <div class="label">총 수금액</div>
 <div class="value" id="totalCollection">0원</div>
 </div>
-<div class="kpi orange"><div class="label">미수금 잔액</div><div class="value" id="totalUnpaid">0원</div><div class="hint">조회 대상 거래처 기준</div></div><div class="kpi"><div class="label">거래처 수</div><div class="value" id="totalCustomers">0개</div><div class="hint">선택 범위 내 거래 기록</div></div>
+<div class="kpi orange"><div class="label">미수금 잔액</div><div class="value" id="totalUnpaid">0원</div></div><div class="kpi"><div class="label">거래처 수</div><div class="value" id="totalCustomers">0개</div></div>
 </div>
 <!-- 종합 현황 -->
 <section class="section active" id="overview">
@@ -706,14 +706,9 @@ select:focus-visible,
 <div class="field"><label for="regionSalesYear">비교 기준 연도</label><select id="regionSalesYear" onchange="renderRegionSales()"></select></div>
 <div class="field"><label for="regionSalesUnit">비교 단위</label><select id="regionSalesUnit" onchange="renderRegionSales()"><option value="month">월별</option><option value="quarter" selected>분기별</option><option value="year">연도별</option></select></div>
 </div></div>
-<div class="rs-top">
-<div class="panel"><h3>지역별 매출 비중 · 전체 지역</h3><div class="donut-layout"><div class="chart-wrap"><canvas id="regionSalesDonut"></canvas></div><div class="mini-legend" id="regionSalesLegend"></div></div><div class="small-note">공통 조회 기간·거래처 기준 양수 매출 비중 · 그래프에서 지역 선택 가능</div></div>
-<div class="panel"><h3 id="regionSalesCompareTitle">최근 3개 연도 매출 비교</h3><div class="summary-grid" id="regionSalesYears"></div><div class="chart-wrap"><canvas id="regionSalesTrend"></canvas></div><div class="small-note">비교 기준 연도에 따른 최근 3개년 동일 월 범위</div></div>
-</div>
-<div class="rs-bottom">
-<div class="panel compact-table"><div class="sub-title"><h3>지역별 매출 순위</h3><button type="button" class="rs-all" onclick="selectRegionSales('')">전체 보기</button></div><div class="table-wrap"><table><thead><tr><th>지역</th><th>매출액</th><th>수금액</th><th>미수금</th><th>거래처 수</th></tr></thead><tbody id="regionSalesTable"></tbody></table></div><div class="cards" id="regionSalesCards"></div><div class="small-note">매출액 내림차순 · 지역 선택 시 상단 지표와 상세 내역 변경</div></div>
-<div class="panel compact-table" id="regionSalesDetail"><div class="selection-banner"><h3 id="regionSalesDetailTitle">전체 지역</h3><div id="regionSalesDetailMeta"></div></div><div class="mini-metrics customer-metrics" id="regionSalesMetrics"></div><h3>거래처별 실적</h3><input class="detail-search" id="regionSalesSearch" oninput="renderRegionSalesCustomers()" placeholder="거래처명 검색"/><div class="table-wrap"><table><thead><tr><th>거래처</th><th>매출액</th><th>수금액</th><th>미수금</th></tr></thead><tbody id="regionSalesCustomerTable"></tbody></table></div><div class="cards" id="regionSalesCustomerCards"></div><div class="small-note">미수금은 조회 종료일 기준 최신 잔액입니다.</div></div>
-</div>
+<div class="rs-responsive"><div class="rs-left"><div class="panel"><h3 id="regionSalesCompareTitle">최근 3개 연도 매출 비교</h3><div class="summary-grid" id="regionSalesYears"></div><div class="chart-wrap"><canvas id="regionSalesTrend"></canvas></div><div class="small-note">비교 기준 연도에 따른 최근 3개년 동일 월 범위</div></div>
+<div class="panel compact-table"><div class="sub-title"><h3>지역별 매출 순위</h3><button type="button" class="rs-all" onclick="selectRegionSales('')">전체 보기</button></div><div class="table-wrap"><table><thead><tr><th>지역</th><th>매출액</th><th>수금액</th><th>미수금</th><th>거래처 수</th></tr></thead><tbody id="regionSalesTable"></tbody></table></div><div class="cards" id="regionSalesCards"></div><div class="small-note">매출액 내림차순 · 지역 선택 시 상단 지표와 상세 내역 변경</div></div></div><div class="rs-right"><div class="panel"><h3>지역별 매출 비중 · 전체 지역</h3><div class="donut-layout"><div class="chart-wrap"><canvas id="regionSalesDonut"></canvas></div><div class="mini-legend" id="regionSalesLegend"></div></div><div class="small-note">공통 조회 기간·거래처 기준 양수 매출 비중 · 그래프에서 지역 선택 가능</div></div>
+<div class="panel compact-table" id="regionSalesDetail"><div class="selection-banner"><h3 id="regionSalesDetailTitle">전체 지역</h3><div id="regionSalesDetailMeta"></div></div><div class="mini-metrics customer-metrics" id="regionSalesMetrics"></div><h3>거래처별 실적</h3><input class="detail-search" id="regionSalesSearch" oninput="renderRegionSalesCustomers()" placeholder="거래처명 검색"/><div class="table-wrap"><table><thead><tr><th>거래처</th><th>매출액</th><th>수금액</th><th>미수금</th></tr></thead><tbody id="regionSalesCustomerTable"></tbody></table></div><div class="cards" id="regionSalesCustomerCards"></div><button type="button" id="rsFullOpen" class="rs-all rs-full-open">전체 거래처 보기</button></div></div></div>
 </section>
 <!-- 기간별 매출 -->
 <section class="section" id="period">
@@ -1216,7 +1211,7 @@ function updateKpis(){
  document.getElementById("totalCollection").textContent=money(sum(kpiData,"collection"));
  document.getElementById("totalUnpaid").textContent=money(Object.values(latestUnpaidByCustomer(kpiData)).reduce((a,b)=>a+b,0));
  document.getElementById("totalCustomers").textContent=new Set(kpiData.map(d=>d.customer)).size.toLocaleString("ko-KR")+"개";
- document.getElementById("salesKpiHint").textContent="선택 조회 조건 기준";
+ document.getElementById("salesKpiHint").hidden=true;
 }
 
 function aggregateBy(arr,key){
@@ -1598,6 +1593,7 @@ function renderRegionSalesCustomers(){
  const list=customerSummary(filteredData.filter(d=>!region||d.region===region)).filter(c=>c.customer.toLowerCase().includes(q)).sort((a,b)=>b.sales-a.sales);
  document.getElementById("regionSalesCustomerTable").innerHTML=list.map(c=>`<tr><td class="name">${esc(c.customer)}</td><td class="amount">${money(c.sales)}</td><td>${money(c.collection)}</td><td>${money(c.unpaid)}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">내역 없음</td></tr>';
  document.getElementById("regionSalesCustomerCards").innerHTML=list.map(c=>denseCard(c,"","",false,region?"":c.region)).join("")||"내역 없음";
+ window.swRegionPreview?.();
 }
 
 function renderPeriod(){
@@ -1866,7 +1862,6 @@ window.swBindSheetGesture=function(overlay,dialog,close,isActive){
  const find=s=>document.querySelector(s);
  const configs=[
  ['region','#regionDetailPanel','지역별 거래처 상세','지역 상세보기'],
- ['regionSales','#regionSalesDetail','지역별 거래처 상세','거래처별 상세보기'],
  ['period','#periodCompareTable','기간별 매출 비교','기간별 실적 상세보기',e=>e.closest('.panel')],
  ['customer','#customerDetailPanel','거래처 상세',null],
  ['customerMonth','#customerMonthTable','월별 실적 상세','월별 실적 상세보기',e=>e.closest('.inner-panel')],
@@ -1922,5 +1917,97 @@ window.swBindSheetGesture=function(overlay,dialog,close,isActive){
  try{if(parent!==window)parent.swSalesChildReady?.();}catch(e){}
 })();
 </script>
+
+<style id="sw-region-fit-v1">
+#salesKpis .hint[hidden]{display:none!important}
+#salesKpis .kpi{min-width:0}
+#salesKpis .value{overflow-wrap:anywhere}
+#salesKpis .kpi{min-height:0}
+#supplierMobilePeriod,#supplierChange{display:none!important}
+#dashboard,.section,.panel,.table-wrap{min-width:0;max-width:100%}
+#dashboard .table-wrap table,.rs-full-dialog table{width:100%!important;min-width:0!important;table-layout:fixed!important}
+#dashboard .table-wrap :is(td,th),.rs-full-dialog :is(td,th){min-width:0!important;white-space:normal!important;overflow-wrap:anywhere}
+#dashboard .table-wrap th{padding-left:5px;padding-right:5px}
+#dashboard .table-wrap th.sw-resize-header{padding-right:19px}
+#dashboard .table-wrap th.sw-resize-header:first-child{padding-left:20px}
+#dashboard .table-wrap td{padding-left:5px;padding-right:5px}
+#dashboard .table-wrap{overflow-x:hidden!important}
+#customer .customer-workspace{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+#customerTable td:first-child{word-break:keep-all;overflow-wrap:anywhere}
+#customer .customer-list table:not(.sw-resize-custom) th:first-child{width:28%}
+#customer .customer-list table:not(.sw-resize-custom) th:nth-child(2){width:12%}
+#customer .customer-list table:not(.sw-resize-custom) th:nth-child(n+3){width:20%}
+#customer .customer-list table:not(.sw-resize-custom) :is(td,th){font-size:clamp(10px,.9vw,13px)}
+#regionSales .rs-responsive{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:start}
+#regionSales .rs-left,#regionSales .rs-right{display:flex;flex-direction:column;gap:12px;min-width:0}
+#regionSales .rs-responsive .panel{margin:0;min-width:0}
+#regionSales .rs-left .chart-wrap{height:230px}
+#regionSales .rs-right .donut-layout .chart-wrap{height:155px}
+#regionSales .rs-right .donut-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#regionSales .rs-responsive .small-note{display:none}
+#regionSalesDetail{display:flex;flex-direction:column;min-height:0}
+#regionSalesDetail .table-wrap{flex:none;max-height:none;overflow:visible!important}
+#regionSalesDetail .cards{max-height:none;overflow:visible}
+#rsFullOpen{width:100%;margin:8px 0 0!important;flex:none}
+#rsFullOpen[hidden]{display:none!important}
+#rsFullOverlay{z-index:6500}
+.rs-full-dialog{width:min(100%,1000px);display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.rs-full-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rs-full-controls input{flex:1;min-width:0;margin:0}
+.rs-full-controls select{min-width:0;max-width:100%}
+.rs-full-body{min-height:0;overflow-y:auto;overflow-x:hidden}
+.rs-full-body .cards{display:none}
+.rs-full-body table{border-collapse:collapse}
+.rs-full-body th{position:sticky;top:0;z-index:1}
+.rs-full-body td,.rs-full-body th{padding:8px 5px}
+@media(max-width:1099px){#regionSales .rs-responsive{grid-template-columns:1fr}#regionSales .rs-left,#regionSales .rs-right{gap:8px}#customer .customer-workspace{grid-template-columns:1fr}#customer .customer-list{max-height:none}#customer .customer-list .table-wrap{max-height:480px}}
+@media(max-width:800px){#regionSales .rs-left .chart-wrap{height:190px}#regionSales .rs-right .donut-layout .chart-wrap{height:150px}#regionSalesDetail .table-wrap{display:none!important}#regionSalesDetail .cards{display:block!important}.rs-full-dialog{width:100%;max-height:90dvh}.rs-full-body table{display:none}.rs-full-body .cards{display:block}.rs-full-controls input,.rs-full-controls select{font-size:16px}}
+</style>
+<div class="sw-overlay" id="rsFullOverlay" hidden><section class="sw-dialog rs-full-dialog" role="dialog" aria-modal="true" aria-labelledby="rsFullTitle"><div class="sw-grip"></div><div class="sw-dialog-top"><h2 id="rsFullTitle">전체 거래처</h2><button type="button" class="sw-dialog-btn" data-sw-close>닫기</button></div><div class="rs-full-controls"><input id="rsFullSearch" class="detail-search" placeholder="거래처명 검색" type="search"><select id="rsFullSort" aria-label="정렬 기준"><option value="sales">매출액순</option><option value="collection">수금액순</option><option value="unpaid">미수금순</option><option value="name">거래처명순</option></select><span id="rsFullCount"></span></div><div class="rs-full-body"><table><thead><tr><th>거래처</th><th>매출액</th><th>수금액</th><th>미수금</th></tr></thead><tbody id="rsFullRows"></tbody></table><div class="cards" id="rsFullCards"></div></div></section></div>
+<script id="sw-region-fit-script">
+(()=>{
+ const $=id=>document.getElementById(id),panel=$('regionSalesDetail'),left=document.querySelector('#regionSales .rs-left'),right=document.querySelector('#regionSales .rs-right'),button=$('rsFullOpen'),overlay=$('rsFullOverlay'),dialog=overlay.querySelector('.rs-full-dialog');
+ let frame=0;
+ function fit(){
+  if(!panel.offsetWidth)return;
+  const mobile=innerWidth<=800,wide=innerWidth>1099,rows=[...$(mobile?'regionSalesCustomerCards':'regionSalesCustomerTable').children];
+  const all=[...$('regionSalesCustomerCards').children,...$('regionSalesCustomerTable').children];
+  all.forEach(row=>row.hidden=false);panel.style.height='';button.hidden=false;
+  const count=rows.length;button.textContent='전체 거래처 '+count+'곳 보기';
+  if(!count){button.hidden=true;return;}
+  let shown=Math.min(count,mobile?4:8);
+  if(wide){
+   const available=left.getBoundingClientRect().height-right.firstElementChild.getBoundingClientRect().height-12;
+   rows.forEach(row=>row.hidden=true);
+   const base=panel.getBoundingClientRect().height;
+   if(available>=base){
+    shown=0;
+    for(const row of rows){row.hidden=false;if(panel.getBoundingClientRect().height>available+1){row.hidden=true;break;}shown++;}
+    panel.style.height=Math.max(base,available)+'px';
+   }else shown=Math.min(2,count);
+  }
+  rows.forEach((row,i)=>row.hidden=i>=shown);
+  button.hidden=shown>=count;
+  if(!button.hidden)button.style.marginTop=wide?'auto':'8px';
+ }
+ window.swRegionPreview=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(fit);};
+ function full(){
+  const region=$('regionSalesSelect').value,q=$('rsFullSearch').value.trim().toLowerCase(),sort=$('rsFullSort').value;
+  const list=customerSummary(filteredData.filter(d=>!region||d.region===region)).filter(c=>c.customer.toLowerCase().includes(q)).sort((a,b)=>sort==='name'?a.customer.localeCompare(b.customer,'ko'):b[sort]-a[sort]);
+  $('rsFullCount').textContent=list.length+'곳';
+  $('rsFullRows').innerHTML=list.map(c=>'<tr><td>'+esc(c.customer)+'</td><td class="amount">'+money(c.sales)+'</td><td>'+money(c.collection)+'</td><td>'+money(c.unpaid)+'</td></tr>').join('')||'<tr><td colspan="4">내역 없음</td></tr>';
+  $('rsFullCards').innerHTML=list.map(c=>denseCard(c,'','',false,region?'':c.region)).join('')||'내역 없음';
+ }
+ function close(){overlay.hidden=true;document.documentElement.classList.remove('sw-md-lock');button.focus({preventScroll:true});}
+ button.addEventListener('click',()=>{$('rsFullSearch').value=$('regionSalesSearch').value;$('rsFullSort').value='sales';$('rsFullTitle').textContent=($('regionSalesSelect').value||'전체 지역')+' 거래처';full();overlay.hidden=false;document.documentElement.classList.add('sw-md-lock');overlay.querySelector('button').focus();});
+ $('rsFullSearch').addEventListener('input',full);$('rsFullSort').addEventListener('change',full);
+ window.swBindSheetGesture(overlay,dialog,close,()=>!overlay.hidden);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden){e.preventDefault();close();}});
+ window.addEventListener('resize',window.swRegionPreview);
+ if(window.ResizeObserver)new ResizeObserver(window.swRegionPreview).observe(left);
+ window.swRegionPreview();
+})();
+</script>
+<style>#regionSalesDetail [hidden]{display:none!important}#regionSalesDetail .rs-full-open{margin-top:auto!important}</style>
 </body>
 </html>
