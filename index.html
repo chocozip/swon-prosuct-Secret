@@ -3201,7 +3201,8 @@ function closePaymentHistory(){const o=document.getElementById("phOverlay");if(o
     applyInitialCustomerIfNeeded();
     renderUnitRateModal();
     const list = el("urCustomerList");
-    if(list && !list.hidden) renderUnitRateCustomerList();
+    if(unitRateActiveCustomer) hideUnitRateCustomerList();
+    else if(list && (!list.hidden || document.activeElement === el("urCustomerInput"))) renderUnitRateCustomerList();
    }
   };
   script.onerror = () => finishError("구글 스프레드시트에 연결하지 못했습니다. 네트워크 상태를 확인해 주세요.");
