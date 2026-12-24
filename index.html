@@ -804,6 +804,150 @@ body.workspace-open #salesScreen{background:var(--k-paper)}
  .menu-card{transition:none}
 }
 </style>
+<style id="sw-stock-excel-dense">
+/* =====================================================================
+   나주창고재고 PC 4안 · 엑셀/시트 초고밀도 UI (#stockScreen 전용)
+   - 기존 기능·DOM ID·--sw-* 크기 설정 유지
+   - 모바일(<=800px)은 원래(main) 화면과 동일하게 두고 PC(>=801px)만 적용
+   - 좌측 사이드바(#workspaceNav)는 건드리지 않음
+   ===================================================================== */
+@media(min-width:801px){
+ #stockScreen{display:grid;grid-template-columns:auto auto auto minmax(0,1fr) minmax(0,230px) auto;align-items:center;column-gap:10px;row-gap:0;max-width:none;margin:0;color:#1f2937;font-variant-numeric:tabular-nums}
+ #stockScreen .stock-header,#stockScreen .stock-toolbar{display:contents}
+ #stockScreen .stock-header h1{grid-column:1;grid-row:1;margin:0 0 8px;font-size:calc(20px * var(--sw-title,1));font-weight:800;letter-spacing:-.02em;color:var(--k-ink,#1b2540);white-space:nowrap;line-height:1.25}
+ #stockScreen > .stock-summary{grid-column:2;grid-row:1;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px;padding:0;border:0;background:transparent;border-radius:0;font-size:calc(12px * var(--sw-body,1));color:#475569;line-height:1.3;min-width:0}
+ #stockScreen .stock-summary-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+ #stockScreen .stock-summary-item strong{font-weight:700;color:var(--k-ink,#1b2540)}
+ #stockScreen .stock-summary-item + .stock-summary-item::before{content:"·";margin-right:2px;color:#94a3b8;font-weight:400}
+ #stockScreen > .stock-info-row{grid-column:3;grid-row:1;display:flex;align-items:center;gap:6px;margin:0 0 8px;color:#475569;font-size:calc(12px * var(--sw-body,1));line-height:1.3;min-width:0}
+ #stockScreen #stockSelectedSupplier{display:none}
+ #stockScreen #stockLastUpdated{color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #stockScreen #stockLastUpdated::before{content:"·";margin-right:6px;color:#94a3b8}
+ #stockScreen .stock-header-actions{grid-column:6;grid-row:1;display:flex;align-items:center;gap:6px;margin:0 0 8px;justify-self:end}
+ #stockScreen .stock-search-area{grid-column:5;grid-row:1;margin:0 0 8px;min-width:0;width:100%;max-width:230px;justify-self:end}
+ #stockScreen .stock-search-area input{width:100%;height:30px;min-height:30px;padding:0 9px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;color:#1f2937;font-size:calc(12px * var(--sw-body,1));line-height:1.3}
+ #stockScreen .stock-search-area input::placeholder{color:#94a3b8}
+ #stockScreen .stock-search-area input:focus{outline:none;border-color:var(--k-ink,#1b2540);box-shadow:0 0 0 2px rgba(38,59,89,.16)}
+ #stockScreen .stock-refresh-btn{height:30px;min-height:30px;padding:0 12px;border:0;border-radius:4px;background:var(--k-ink,#1b2540);color:#fff;font-size:calc(12px * var(--sw-body,1));font-weight:700;white-space:nowrap;line-height:1.2}
+ #stockScreen .stock-refresh-btn:hover{background:#355271}
+ #stockScreen .stock-refresh-btn:disabled{opacity:.6;cursor:wait}
+ #stockScreen .sw-display-trigger{height:30px;min-height:30px;padding:0 10px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;color:#334155;font-size:calc(12px * var(--sw-body,1));font-weight:600;white-space:nowrap}
+ #stockScreen .sw-display-trigger:hover{background:#eef2f6;border-color:#94a3b8}
+ /* 엑셀 시트 탭 */
+ #stockScreen .stock-tabs{grid-column:1/-1;grid-row:2;display:flex;align-items:flex-end;gap:3px;margin:0;padding:0;border:0;border-bottom:1px solid #cbd5e1;background:transparent;border-radius:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+ #stockScreen .stock-tab{flex:0 0 auto;display:inline-flex;align-items:center;min-height:29px;margin:0;padding:5px 11px;border:1px solid #cbd5e1;border-bottom:0;border-radius:4px 4px 0 0;background:#f1f5f9;color:#475569;font-size:calc(12px * var(--sw-menu,1));font-weight:600;white-space:nowrap;line-height:1.25}
+ #stockScreen .stock-tab:hover{background:#e5eef8;color:#284f79}
+ #stockScreen .stock-tab.active{position:relative;z-index:1;margin-bottom:-1px;padding-top:3px;padding-bottom:6px;background:#fff;color:var(--k-ink,#1b2540);font-weight:800;border-top:3px solid var(--k-ink,#1b2540);box-shadow:none}
+ /* 초고밀도 스프레드시트 격자 */
+ #stockScreen > .stock-list-header{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:52px 104px minmax(0,1.5fr) 116px minmax(0,1fr);gap:0;align-items:stretch;min-height:30px;margin:0;padding:0;background:#e9eff6;border:1px solid #cbd5e1;border-top:0;border-radius:0;color:#334155;font-size:calc(11.5px * var(--sw-head,1));font-weight:700;line-height:1.25}
+ #stockScreen .stock-list-header > span{display:flex;align-items:center;padding:5px 9px;min-width:0;min-height:30px;overflow-wrap:anywhere}
+ #stockScreen .stock-list-header > span.stock-col-no{justify-content:center;padding:5px 4px 5px 18px;border-right:1px solid #d5dde6}
+ #stockScreen .stock-list-header > span:nth-child(3),
+ #stockScreen .stock-list-header > span:nth-child(4),
+ #stockScreen .stock-list-header > span:nth-child(5){border-left:1px solid #d5dde6}
+ #stockScreen .stock-list-header > span:nth-child(3){justify-content:flex-start}
+ #stockScreen .stock-list-header > span:nth-child(4){justify-content:flex-end}
+ #stockScreen > .stock-list{grid-column:1/-1;grid-row:4;border:1px solid #cbd5e1;border-top:0;border-radius:0;background:#fff;overflow:visible}
+ #stockScreen .stock-item{display:grid;grid-template-columns:52px 104px minmax(0,1.5fr) 116px minmax(0,1fr);gap:0;align-items:stretch;min-height:calc(33px * var(--sw-row,1));margin:0;padding:0;border:0;border-bottom:1px solid #e5e9ef;border-radius:0;background:#fff;font-size:calc(12.5px * var(--sw-body,1));line-height:1.3}
+ #stockScreen .stock-item:nth-child(even){background:#f9fafb}
+ #stockScreen .stock-item:hover{background:#eef3f8}
+ #stockScreen .stock-item:last-child{border-bottom:0}
+ #stockScreen .stock-item > .stock-main,
+ #stockScreen .stock-item > .stock-main > .stock-product-top{display:contents}
+ #stockScreen .stock-item .stock-main-sub,
+ #stockScreen .stock-item .stock-mobile-history{display:none}
+ #stockScreen .stock-item .stock-no{display:flex;align-items:center;justify-content:center;padding:3px 4px;border-right:1px solid #e5e9ef;color:#64748b;font-size:calc(11px * var(--sw-body,1));font-variant-numeric:tabular-nums;text-align:center}
+ #stockScreen .stock-item .stock-supplier-badge{justify-self:start;align-self:center;max-width:calc(100% - 14px);margin:0 0 0 9px;padding:2px 7px;border-radius:3px;background:#e5eef8;color:#345b83;font-size:calc(11px * var(--sw-body,1));font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #stockScreen .stock-item .stock-product-name{display:flex;align-items:center;min-width:0;padding:4px 9px;border-left:1px solid #e5e9ef;color:#111827;font-size:calc(12.5px * var(--sw-body,1));font-weight:500;overflow-wrap:anywhere}
+ #stockScreen:not(.stock-all-view) .stock-item .stock-product-name{border-left:0}
+ #stockScreen .stock-item .stock-quantity{display:flex;align-items:center;justify-content:flex-end;min-width:0;padding:4px 9px;border-left:1px solid #e5e9ef;color:var(--k-ink,#1b2540);font-size:calc(13px * var(--sw-money,1));font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+ #stockScreen .stock-item .stock-history{display:flex;flex-wrap:wrap;align-content:center;align-items:center;gap:2px 10px;min-width:0;padding:4px 9px;border-left:1px solid #e5e9ef}
+ #stockScreen .stock-item .stock-history-chip{font-size:calc(11.5px * var(--sw-body,1));color:#64748b;line-height:1.35}
+ /* 단일 매입사 탭: 매입사 열 숨김 */
+ #stockScreen:not(.stock-all-view) .stock-list-header{grid-template-columns:52px minmax(0,1.6fr) 116px minmax(0,1fr)}
+ #stockScreen:not(.stock-all-view) .stock-list-header > span.stock-col-supplier{display:none}
+ #stockScreen:not(.stock-all-view) .stock-list-header > span:nth-child(3){border-left:0}
+ #stockScreen:not(.stock-all-view) .stock-item{grid-template-columns:52px minmax(0,1.6fr) 116px minmax(0,1fr)}
+ #stockScreen .stock-empty,#stockScreen .stock-loading{padding:36px 15px;background:#fff;color:#64748b;font-size:calc(12.5px * var(--sw-body,1))}
+ #stockScreen > .stock-status{grid-column:1/-1;grid-row:5;margin:6px 2px 0;text-align:left;color:#64748b;font-size:calc(11px * var(--sw-body,1))}
+ /* 열 너비 조절(기존 기능) 호환 */
+ #stockScreen.sw-resize-custom.stock-all-view .stock-list-header,
+ #stockScreen.sw-resize-custom.stock-all-view .stock-item{grid-template-columns:var(--sw-stock-columns)!important}
+ #stockScreen.sw-resize-custom:not(.stock-all-view) .stock-list-header,
+ #stockScreen.sw-resize-custom:not(.stock-all-view) .stock-item{grid-template-columns:52px minmax(0,1.6fr) 116px minmax(0,1fr)!important}
+}
+@media(min-width:801px) and (hover:hover) and (pointer:fine){
+ #stockScreen.sw-resize-ready .stock-list-header>span:nth-child(2){justify-content:flex-start}
+ #stockScreen.sw-resize-ready .stock-list-header>span:nth-child(4){justify-content:flex-end}
+ #stockScreen .stock-list-header > span.sw-resize-header{padding-right:19px!important}
+ #stockScreen .stock-list-header > span.sw-resize-header:first-child{padding-left:18px!important;padding-right:4px!important}
+ #stockScreen .stock-list-header > span.sw-resize-header:first-child .sw-col-reset{left:0;width:16px;font-size:13px}
+}
+/* 모바일(<=800px)은 main 화면 그대로: PC 전용 목록 머리글 칸만 숨긴다 */
+@media(max-width:800px){
+ #stockScreen .stock-list-header > .stock-col-no,
+ #stockScreen .stock-list-header > .stock-col-supplier{display:none}
+}
+/* 모바일(iPhone PWA/Safari 포함) 상단 안전영역: 흐린 상태바 아래로 모든 업무 화면을 조금 내림 */
+@media(max-width:800px){
+ body.workspace-open{padding-top:max(22px,calc(env(safe-area-inset-top,0px) + 16px))}
+ body.workspace-open #salesScreen{top:max(22px,calc(env(safe-area-inset-top,0px) + 16px))}
+}
+</style>
+<style id="sw-stock-split">
+/* =====================================================================
+   나주창고재고 PC 2열 분할 · 수정 이력 펼쳐보기 (#stockScreen 전용, >=901px)
+   ===================================================================== */
+@media (min-width:901px){
+ #stockScreen.stock-split-view > .stock-list-header{display:none}
+ #stockScreen .stock-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;background:#fff}
+ #stockScreen .stock-half{min-width:0}
+ #stockScreen .stock-half + .stock-half{border-left:1px solid #cbd5e1}
+ #stockScreen .stock-half-head{display:grid;grid-template-columns:42px 96px minmax(0,1fr) 108px;align-items:stretch;min-height:29px;margin:0;padding:0;background:#e9eff6;border:0;border-bottom:1px solid #cbd5e1;color:#334155;font-size:calc(11.5px * var(--sw-head,1));font-weight:700;line-height:1.25}
+ #stockScreen .stock-half-head > span{display:flex;align-items:center;min-width:0;padding:4px 8px;min-height:29px;overflow-wrap:anywhere}
+ #stockScreen .stock-half-head .stock-col-no{justify-content:center;padding:4px 2px;border-right:1px solid #d5dde6}
+ #stockScreen .stock-half-head .stock-col-name{border-left:1px solid #d5dde6}
+ #stockScreen .stock-half-head .stock-col-qty{justify-content:flex-end;border-left:1px solid #d5dde6}
+ #stockScreen:not(.stock-all-view) .stock-half-head{grid-template-columns:42px minmax(0,1fr) 108px}
+ #stockScreen:not(.stock-all-view) .stock-half-head .stock-col-supplier{display:none}
+ #stockScreen:not(.stock-all-view) .stock-half-head .stock-col-name{border-left:0}
+ #stockScreen .stock-half-body{min-width:0}
+ #stockScreen .stock-split .stock-item{display:grid;grid-template-columns:42px 96px minmax(0,1fr) 108px;gap:0;align-items:stretch;min-height:calc(32px * var(--sw-row,1));margin:0;padding:0;border:0;border-bottom:1px solid #e5e9ef;border-radius:0;background:#fff;font-size:calc(12.5px * var(--sw-body,1));line-height:1.3;cursor:default}
+ #stockScreen:not(.stock-all-view) .stock-split .stock-item{grid-template-columns:42px minmax(0,1fr) 108px}
+ #stockScreen .stock-split .stock-item.stock-row-alt{background:#f9fafb}
+ #stockScreen .stock-split .stock-item.has-history{cursor:pointer}
+ #stockScreen .stock-split .stock-item:hover{background:#eef3f8}
+ #stockScreen .stock-split .stock-item.is-open{background:#edf3f9}
+ #stockScreen .stock-split .stock-item .stock-no{padding:2px 2px;border-right:1px solid #e5e9ef;font-size:calc(10.5px * var(--sw-body,1))}
+ #stockScreen .stock-split .stock-item .stock-supplier-badge{margin-left:7px;padding:1px 6px;max-width:calc(100% - 10px)}
+ #stockScreen .stock-split .stock-item .stock-product-name{padding:3px 8px;gap:6px;font-size:calc(12.5px * var(--sw-body,1))}
+ #stockScreen .stock-split .stock-item .stock-quantity{padding:3px 9px;font-size:calc(13px * var(--sw-money,1))}
+ #stockScreen .stock-split .stock-item .stock-history,
+ #stockScreen .stock-split .stock-item .stock-mobile-history{display:none}
+ #stockScreen .stock-split .stock-name-text{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ /* 수정 이력 펼침 버튼 (이력이 있는 상품에만 표시) */
+ #stockScreen .stock-history-pill{flex:0 0 auto;margin-left:auto;display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px 0 8px;border:1px solid #cfdcec;border-radius:999px;background:#e5eef8;color:#345b83;font-family:inherit;font-size:calc(10.5px * var(--sw-body,1));font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
+ #stockScreen .stock-history-pill:hover{background:#d9e7f6;border-color:#a9c2dd;color:#1f446c}
+ #stockScreen .stock-history-pill:focus-visible{outline:2px solid #456b94;outline-offset:1px}
+ #stockScreen .stock-history-pill::after{content:"";display:inline-block;width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-1px);transition:transform .16s ease}
+ #stockScreen .stock-item.is-open .stock-history-pill{background:#d5e4f4;border-color:#9dbad8;color:#1b3c62}
+ #stockScreen .stock-item.is-open .stock-history-pill::after{transform:rotate(225deg) translateY(-1px)}
+ /* 행 바로 아래 펼쳐지는 수정 이력 */
+ #stockScreen .stock-history-drawer{background:#f8fafc;border-bottom:1px solid #d7e0ea;border-left:3px solid var(--k-ink,#1b2540);padding:6px 10px 7px 11px;color:#334155;font-size:calc(11.5px * var(--sw-body,1));line-height:1.45}
+ #stockScreen .stock-history-drawer[hidden]{display:none!important}
+ #stockScreen .stock-history-drawer.is-open{animation:swStockDrawerIn .18s ease-out}
+ #stockScreen .stock-drawer-head{display:flex;align-items:center;gap:5px;margin:0 0 3px;color:#345b83;font-size:calc(11px * var(--sw-body,1));font-weight:700}
+ #stockScreen .stock-drawer-count{color:#64748b;font-weight:600}
+ #stockScreen .stock-drawer-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+ #stockScreen .stock-drawer-list li{display:flex;align-items:baseline;gap:7px;min-width:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ #stockScreen .stock-drawer-list li::before{content:"";flex:0 0 auto;width:4px;height:4px;border-radius:50%;background:#94a3b8;transform:translateY(-2px)}
+ #stockScreen .stock-drawer-list li.is-latest{color:#1b2540;font-weight:700}
+ #stockScreen .stock-drawer-list li.is-latest::before{background:var(--k-ink,#1b2540)}
+ #stockScreen .stock-drawer-latest-tag{flex:0 0 auto;padding:1px 5px;border-radius:3px;background:#e5eef8;color:#345b83;font-size:calc(10px * var(--sw-body,1));font-weight:700;line-height:1.3}
+ @keyframes swStockDrawerIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+}
+@media (prefers-reduced-motion:reduce){#stockScreen .stock-history-drawer.is-open{animation:none}}
+</style>
 </head>
 
 <body>
@@ -992,10 +1136,10 @@ body.workspace-open #salesScreen{background:var(--k-paper)}
   </div>
  </div>
  <div class="stock-toolbar">
- <div class="stock-tabs" id="stockTabs"></div>
- <div class="stock-search-area">
-  <input type="text" id="stockSearchInput" placeholder="상품명, 매입사명, 수정이력 검색" oninput="renderStock()">
- </div>
+  <div class="stock-tabs" id="stockTabs"></div>
+  <div class="stock-search-area">
+   <input type="text" id="stockSearchInput" placeholder="상품명, 매입사명, 수정이력 검색" oninput="renderStock()">
+  </div>
  </div>
  <div class="stock-info-row">
   <strong id="stockSelectedSupplier">전체 재고 현황</strong>
@@ -1003,6 +1147,8 @@ body.workspace-open #salesScreen{background:var(--k-paper)}
  </div>
  <div id="stockSummary" class="stock-summary"></div>
  <div class="stock-list-header">
+  <span class="stock-col-no">No</span>
+  <span class="stock-col-supplier">매입사</span>
   <span>상품명</span>
   <span style="text-align:right;">재고 수량</span>
   <span>수정 이력</span>
@@ -1076,6 +1222,11 @@ const PAYMENT_GID = "1151248181";
 
 const PASSWORD = "7777";
 let activePage = "menu";
+/* 나주창고재고 PC 2열 분할 · 펼쳐보는 수정 이력 상태 */
+let stockSplitMode = null;
+const openStockHistoryKeys = new Set();
+function isStockSplitLayout(){ return !!(window.matchMedia && window.matchMedia("(min-width: 901px)").matches); }
+function isStockPcLayout(){ return !!(window.matchMedia && window.matchMedia("(min-width: 801px)").matches); }
 
 /* 로그인 및 페이지 이동 */
 function login() {
@@ -1920,9 +2071,31 @@ function createStockTabs() {
  [STOCK_ALL_TAB,...STOCK_SUPPLIERS].forEach(name => {
   const button = document.createElement("button");
   button.className = "stock-tab" + (name === currentStockSupplier ? " active" : "");
+  button.dataset.stockTab = name;
   button.textContent = name;
   button.onclick = () => selectStockSupplier(name);
   tabs.appendChild(button);
+ });
+ updateStockTabCounts();
+}
+function getStockTabCount(name) {
+ if (name === STOCK_ALL_TAB) {
+  const loadedNames = STOCK_SUPPLIERS.filter(supplier => stockLastUpdate[supplier]);
+  if (loadedNames.length === 0) return null;
+  return loadedNames.reduce((sum,supplier) => sum + (stockData[supplier] ? stockData[supplier].length : 0),0);
+ }
+ return stockLastUpdate[name] ? (stockData[name] || []).length : null;
+}
+function updateStockTabCounts() {
+ const tabs = document.getElementById("stockTabs");
+ const pc = isStockPcLayout();
+ Array.from(tabs.children).forEach(button => {
+  const name = button.dataset.stockTab;
+  if (!name) return;
+  // 모바일(<=800px)은 원래 화면처럼 매입사 이름만 표시한다.
+  if (!pc) { button.textContent = name; return; }
+  const count = getStockTabCount(name);
+  button.textContent = count === null ? name : name + " (" + count.toLocaleString("ko-KR") + ")";
  });
 }
 function getStockTitleText(name=currentStockSupplier) {
@@ -1930,6 +2103,7 @@ function getStockTitleText(name=currentStockSupplier) {
 }
 function updateStockSelectionMeta() {
  document.getElementById("stockSelectedSupplier").textContent = getStockTitleText();
+ document.getElementById("stockScreen").classList.toggle("stock-all-view", currentStockSupplier === STOCK_ALL_TAB);
  const searchInput = document.getElementById("stockSearchInput");
  searchInput.placeholder = currentStockSupplier === STOCK_ALL_TAB
   ? "상품명, 매입사명, 수정이력을 검색하세요."
@@ -2113,6 +2287,18 @@ function renderStockSummary(rows) {
   return Number.isFinite(num) ? sum + num : sum;
  },0);
  const totalHistories = rows.reduce((sum,item) => sum + ((item.histories || []).length),0);
+ if (isStockPcLayout()) {
+  const items = [
+   {label:"상품", value: totalProducts.toLocaleString("ko-KR"), unit:"개"},
+   {label:"총", value: totalQuantity.toLocaleString("ko-KR"), unit:"개"},
+   {label:"이력", value: totalHistories.toLocaleString("ko-KR"), unit:"건"}
+  ];
+  summary.innerHTML = items.map(card =>
+   `<span class="stock-summary-item">${card.label} <strong>${card.value}</strong>${card.unit}</span>`
+  ).join("");
+  return;
+ }
+ /* 모바일(<=800px)은 원래 화면 그대로 카드 3칸 */
  const cards = [
   {label:"상품 수", value: totalProducts.toLocaleString("ko-KR") + "개"},
   {label:"총 재고 수량", value: totalQuantity.toLocaleString("ko-KR")},
@@ -2126,6 +2312,10 @@ function renderStockSummary(rows) {
  `).join("");
 }
 function renderStock() {
+ updateStockTabCounts();
+ const split = isStockSplitLayout();
+ stockSplitMode = split;
+ document.getElementById("stockScreen").classList.toggle("stock-split-view", split);
  const stockList = document.getElementById("stockList");
  const searchValue = document.getElementById("stockSearchInput").value.trim().toLowerCase();
  const rows = getCurrentStockRows();
@@ -2154,12 +2344,28 @@ function renderStock() {
  });
 
  // 자동 갱신으로 목록을 다시 그려도 열려 있던 상품의 이력을 유지한다.
- const openHistoryKeys = new Set(Array.from(stockList.querySelectorAll('.stock-history-details[open]'), details => details.dataset.historyKey));
- const historyOccurrences = new Map();
+ const legacyOpenKeys = new Set(Array.from(stockList.querySelectorAll('.stock-history-details[open]'), details => details.dataset.historyKey));
+ legacyOpenKeys.forEach(key => openStockHistoryKeys.add(key));
  stockList.innerHTML = "";
- sorted.forEach(item => {
+ const historyOccurrences = new Map();
+ const nextHistoryKey = item => {
+  const baseKey = JSON.stringify([item.sourceSupplier, item.supplier, item.name]);
+  const occurrence = historyOccurrences.get(baseKey) || 0;
+  historyOccurrences.set(baseKey, occurrence + 1);
+  return JSON.stringify([baseKey, occurrence]);
+ };
+
+ const pcLayout = isStockPcLayout();
+ const buildStockRow = (item, rowIndex, historyKey, showPill, pcMode) => {
   const row = document.createElement("div");
   row.className = "stock-item";
+  let rowNumber = null;
+  if (pcMode) {
+   row.dataset.historyKey = historyKey;
+   rowNumber = document.createElement("div");
+   rowNumber.className = "stock-no";
+   rowNumber.textContent = String(rowIndex + 1);
+  }
 
   const main = document.createElement("div");
   main.className = "stock-main";
@@ -2171,9 +2377,28 @@ function renderStock() {
    badge.textContent = item.supplier || item.sourceSupplier || "-";
    top.appendChild(badge);
   }
+  const histories = item.histories || [];
   const name = document.createElement("div");
   name.className = "stock-product-name";
-  name.textContent = item.name;
+  let pill = null;
+  if (showPill) {
+   // PC 2열 분할: 한 줄 말줄임 + (이력이 있을 때만) 펼침 버튼
+   const nameText = document.createElement("span");
+   nameText.className = "stock-name-text";
+   nameText.textContent = item.name;
+   nameText.title = item.name;
+   name.appendChild(nameText);
+  } else {
+   name.textContent = item.name;
+  }
+  if (showPill && histories.length) {
+   pill = document.createElement("button");
+   pill.type = "button";
+   pill.className = "stock-history-pill";
+   pill.textContent = "이력 " + histories.length;
+   pill.setAttribute("aria-expanded", "false");
+   name.appendChild(pill);
+  }
   top.appendChild(name);
   main.appendChild(top);
   if (item.lastHistory) {
@@ -2189,7 +2414,7 @@ function renderStock() {
 
   const history = document.createElement("div");
   history.className = "stock-history";
-  (item.histories || []).forEach(entry => {
+  histories.forEach(entry => {
    const chip = document.createElement("span");
    chip.className = "stock-history-chip";
    chip.textContent = entry;
@@ -2198,11 +2423,6 @@ function renderStock() {
 
   const mobileHistory = document.createElement("div");
   mobileHistory.className = "stock-mobile-history";
-  const histories = item.histories || [];
-  const baseKey = JSON.stringify([item.sourceSupplier, item.supplier, item.name]);
-  const occurrence = historyOccurrences.get(baseKey) || 0;
-  historyOccurrences.set(baseKey, occurrence + 1);
-  const historyKey = JSON.stringify([baseKey, occurrence]);
   if (histories.length) {
    const recent = document.createElement("span");
    recent.className = "stock-recent-history";
@@ -2219,7 +2439,11 @@ function renderStock() {
     const details = document.createElement("details");
     details.className = "stock-history-details";
     details.dataset.historyKey = historyKey;
-    details.open = openHistoryKeys.has(historyKey);
+    details.open = openStockHistoryKeys.has(historyKey);
+    details.addEventListener("toggle", () => {
+     if (details.open) openStockHistoryKeys.add(historyKey);
+     else openStockHistoryKeys.delete(historyKey);
+    });
     const summary = document.createElement("summary");
     const toggle = document.createElement("span");
     toggle.className = "stock-history-toggle";
@@ -2243,10 +2467,108 @@ function renderStock() {
    }
   }
 
+  if (rowNumber) row.appendChild(rowNumber);
   row.appendChild(main);
   row.appendChild(quantity);
   row.appendChild(history);
   row.appendChild(mobileHistory);
+  return {row, pill};
+ };
+
+ if (split) {
+  /* PC 2열 분할: 앞 절반은 왼쪽, 뒤 절반은 오른쪽. 각 반쪽에 자체 머리글과 펼침 이력 행. */
+  const mid = Math.ceil(sorted.length / 2);
+  const halves = [sorted.slice(0, mid), sorted.slice(mid)];
+  const wrap = document.createElement("div");
+  wrap.className = "stock-split";
+  let drawerSequence = 0;
+  halves.forEach((items, halfIndex) => {
+   if (!items.length) return;
+   const half = document.createElement("section");
+   half.className = "stock-half " + (halfIndex === 0 ? "stock-half-left" : "stock-half-right");
+   half.setAttribute("aria-label", halfIndex === 0 ? "앞쪽 상품 목록" : "뒤쪽 상품 목록");
+   const head = document.createElement("div");
+   head.className = "stock-half-head";
+   [["stock-col-no","No"],["stock-col-supplier","매입사"],["stock-col-name","상품명"],["stock-col-qty","재고수량"]].forEach(([cls, text]) => {
+    const span = document.createElement("span");
+    span.className = cls;
+    span.textContent = text;
+    head.appendChild(span);
+   });
+   const body = document.createElement("div");
+   body.className = "stock-half-body";
+   items.forEach((item, i) => {
+    const globalIndex = (halfIndex === 0 ? 0 : mid) + i;
+    const historyKey = nextHistoryKey(item);
+    const histories = item.histories || [];
+    const {row, pill} = buildStockRow(item, globalIndex, historyKey, true, true);
+    if (globalIndex % 2 === 1) row.classList.add("stock-row-alt");
+    if (!histories.length) {
+     body.appendChild(row);
+     return;
+    }
+    row.classList.add("has-history");
+    const drawer = document.createElement("div");
+    drawer.className = "stock-history-drawer";
+    drawer.id = "stock-history-drawer-" + (drawerSequence++);
+    drawer.dataset.historyKey = historyKey;
+    let isOpen = openStockHistoryKeys.has(historyKey);
+    drawer.hidden = !isOpen;
+    if (isOpen) drawer.classList.add("is-open");
+    const drawerHead = document.createElement("div");
+    drawerHead.className = "stock-drawer-head";
+    drawerHead.textContent = "수정 이력 ";
+    const drawerCount = document.createElement("span");
+    drawerCount.className = "stock-drawer-count";
+    drawerCount.textContent = histories.length + "건";
+    drawerHead.appendChild(drawerCount);
+    const drawerList = document.createElement("ul");
+    drawerList.className = "stock-drawer-list";
+    histories.slice().reverse().forEach((entry, idx) => {
+     const li = document.createElement("li");
+     if (idx === 0) {
+      li.className = "is-latest";
+      const tag = document.createElement("span");
+      tag.className = "stock-drawer-latest-tag";
+      tag.textContent = "최근";
+      li.appendChild(tag);
+     }
+     const text = document.createElement("span");
+     text.textContent = entry;
+     li.appendChild(text);
+     drawerList.appendChild(li);
+    });
+    drawer.append(drawerHead, drawerList);
+    pill.setAttribute("aria-controls", drawer.id);
+    pill.setAttribute("aria-expanded", String(isOpen));
+    const setPillTitle = openNow => { pill.title = (openNow ? "수정 이력 접기" : "수정 이력 펼쳐보기") + " (" + histories.length + "건)"; };
+    setPillTitle(isOpen);
+    if (isOpen) row.classList.add("is-open");
+    const toggleDrawer = () => {
+     isOpen = drawer.hidden;
+     drawer.hidden = !isOpen;
+     drawer.classList.toggle("is-open", isOpen);
+     row.classList.toggle("is-open", isOpen);
+     pill.setAttribute("aria-expanded", String(isOpen));
+     setPillTitle(isOpen);
+     if (isOpen) openStockHistoryKeys.add(historyKey);
+     else openStockHistoryKeys.delete(historyKey);
+    };
+    row.addEventListener("click", toggleDrawer);
+    body.appendChild(row);
+    body.appendChild(drawer);
+   });
+   half.append(head, body);
+   wrap.appendChild(half);
+  });
+  stockList.appendChild(wrap);
+  return;
+ }
+
+ /* 모바일(<=800px)·801~900px 좁은 PC: 기존 1열 목록 (모바일은 원래 DOM과 동일하게 번호 칸 없음) */
+ sorted.forEach((item, rowIndex) => {
+  const historyKey = nextHistoryKey(item);
+  const {row} = buildStockRow(item, rowIndex, historyKey, false, pcLayout);
   stockList.appendChild(row);
  });
 }
@@ -2258,18 +2580,41 @@ function formatStockQuantity(value) {
 }
 function updateStockLastUpdated() {
  const target = document.getElementById("stockLastUpdated");
+ const pc = isStockPcLayout();
  if (currentStockSupplier === STOCK_ALL_TAB) {
   const dates = STOCK_SUPPLIERS.map(name => stockLastUpdate[name]).filter(Boolean).sort((a,b) => a - b);
   if (dates.length === 0) {
    target.textContent = "데이터 확인 중";
+   target.title = "";
    return;
   }
   const latest = dates[dates.length - 1];
-  target.textContent = STOCK_SUPPLIERS.filter(name => stockLastUpdate[name]).length + "개 매입사 로드 · 최근 갱신 " + latest.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  const loadedCount = STOCK_SUPPLIERS.filter(name => stockLastUpdate[name]).length;
+  if (pc) {
+   target.textContent = formatStockUpdatedTime(latest) + " 갱신";
+   target.title = loadedCount + "개 매입사 로드 · 최근 갱신 " + latest.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  } else {
+   /* 모바일(<=800px)은 원래 화면 그대로 */
+   target.textContent = loadedCount + "개 매입사 로드 · 최근 갱신 " + latest.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+   target.title = "";
+  }
   return;
  }
  const date = stockLastUpdate[currentStockSupplier];
- target.textContent = date ? "갱신 " + date.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}) : "데이터 확인 중";
+ if (pc) {
+  target.textContent = date ? formatStockUpdatedTime(date) + " 갱신" : "데이터 확인 중";
+  target.title = date ? "갱신 " + date.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}) : "";
+ } else {
+  /* 모바일(<=800px)은 원래 화면 그대로 */
+  target.textContent = date ? "갱신 " + date.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}) : "데이터 확인 중";
+  target.title = "";
+ }
+}
+function formatStockUpdatedTime(date) {
+ const time = date.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",hour12:false});
+ const today = new Date();
+ const sameDay = date.getFullYear() === today.getFullYear() && date.getMonth() === today.getMonth() && date.getDate() === today.getDate();
+ return sameDay ? time : (date.getMonth() + 1) + "." + date.getDate() + " " + time;
 }
 
 /* =====================================
@@ -2549,6 +2894,28 @@ function arrangeEmbeddedSalesNav(){ /* sales.html manages its embedded navigatio
 /* 초기 설정 */
 createOrderTabs();
 createStockTabs();
+/* 창 너비가 모바일/PC 경계(800px)나 2열 분할 경계(901px)를 넘나들면 재고 화면을 다시 그린다. */
+(function bindStockSplitWatcher(){
+ if (!window.matchMedia) return;
+ const splitMq = window.matchMedia("(min-width: 901px)");
+ const pcMq = window.matchMedia("(min-width: 801px)");
+ let pcMode = pcMq.matches;
+ const syncLayout = () => {
+  if (pcMode !== pcMq.matches) {
+   pcMode = pcMq.matches;
+   renderStock();
+   updateStockLastUpdated();
+   return;
+  }
+  pcMode = pcMq.matches;
+  if (stockSplitMode !== null && stockSplitMode !== splitMq.matches) renderStock();
+ };
+ [splitMq, pcMq].forEach(mq => {
+  if (mq.addEventListener) mq.addEventListener("change", syncLayout);
+  else if (mq.addListener) mq.addListener(syncLayout);
+ });
+ window.addEventListener("resize", syncLayout);
+})();
 
 /* 현재 열려 있는 프로그램만 60초마다 갱신 */
 setInterval(function() {
@@ -2642,8 +3009,7 @@ setInterval(function() {
   const headers=Array.from(row.cells);if(headers.some(h=>h.colSpan!==1||h.rowSpan!==1)||table.querySelector('colgroup'))return;
   init(table,headers,table.tBodies[0]?.id||table.id||`${location.pathname}:${i}`);
  });
- const stock=document.getElementById('stockScreen');
- if(stock){const head=stock.querySelector('.stock-list-header');if(head)init(stock,Array.from(head.children),'stock-grid',true);}
+ /* 나주창고재고는 PC 2열 분할 표(각 반쪽 머리글)로 바뀌어 기존 열 너비 조절 손잡이를 걸지 않는다. */
 })();
 </script>
 
