@@ -1002,6 +1002,8 @@ body.workspace-open #customerScreen{width:100%;max-width:none;min-width:0;margin
 /* 라벨을 고정폭으로 맞춰 '전화'·'핸드폰' 번호가 언제나 같은 열에서 시작하게 한다. (#5846, #5849) */
 #customerScreen .cd-contact-tag{flex:0 0 3.8em;width:3.8em;box-sizing:border-box;margin-top:1px;padding:0 2px;border-radius:3px;background:#edf2f7;color:#526174;font-size:calc(10px * var(--sw-body,1));font-weight:700;line-height:1.55;text-align:center;white-space:nowrap}
 #customerScreen .cd-contact-text{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+#customerScreen .cd-phone-note{white-space:nowrap}
+#customerScreen .cd-contact-text .cd-phone-note{font-size:calc(11px * var(--sw-body,1));font-weight:600;color:#526174}
 #customerScreen .cd-link{color:#1f4a75;font-weight:600;text-decoration:none;overflow-wrap:anywhere}
 #customerScreen .cd-link:hover{text-decoration:underline}
 #customerScreen .cd-tel-link{padding:0;border:none;border-radius:0;background:none;color:#1f3a5c;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
@@ -3121,6 +3123,15 @@ function formatCustomerPhoneDisplay(value) {
   (item.tailLabel ? " (" + item.tailLabel + ")" : "")).join(" / ");
 }
 
+function buildCustomerPhoneHTML(value, linkClass) {
+ return splitCustomerPhoneSegments(formatCustomerPhoneDisplay(value)).map(segment => {
+  if (segment.type === "phone") return '<a class="' + linkClass + '" href="tel:' + segment.digits + '">' + escapeHTML(segment.text) + '</a>';
+  const match = /^(\s*)(\([^()]*\))(\s*)$/.exec(segment.text);
+  if (match) return escapeHTML(match[1]) + '<span class="cd-phone-note">' + escapeHTML(match[2]) + '</span>' + escapeHTML(match[3]);
+  return escapeHTML(segment.text);
+ }).join("");
+}
+
 function linkifyCustomerPhones(text) {
  return splitCustomerPhoneSegments(text).map(segment => segment.type === "phone"
   ? '<a class="cd-link cd-tel-link" href="tel:' + segment.digits + '">' + escapeHTML(segment.text) + '</a>'
@@ -3147,8 +3158,8 @@ function buildCustomerDirectoryTagHTML(item) {
 
 function buildCustomerDirectoryRow(item, index) {
  const contacts = [];
- if (item.phone) contacts.push('<div class="cd-contact-line"><span class="cd-contact-tag">전화</span><span class="cd-contact-text">' + linkifyCustomerPhones(formatCustomerPhoneDisplay(item.phone)) + '</span>' + buildCustomerCopyButton(item.phone, "전화번호") + '</div>');
- if (item.mobile) contacts.push('<div class="cd-contact-line"><span class="cd-contact-tag">핸드폰</span><span class="cd-contact-text">' + linkifyCustomerPhones(formatCustomerPhoneDisplay(item.mobile)) + '</span>' + buildCustomerCopyButton(item.mobile, "핸드폰번호") + '</div>');
+ if (item.phone) contacts.push('<div class="cd-contact-line"><span class="cd-contact-tag">전화</span><span class="cd-contact-text">' + buildCustomerPhoneHTML(item.phone, "cd-link cd-tel-link") + '</span>' + buildCustomerCopyButton(item.phone, "전화번호") + '</div>');
+ if (item.mobile) contacts.push('<div class="cd-contact-line"><span class="cd-contact-tag">핸드폰</span><span class="cd-contact-text">' + buildCustomerPhoneHTML(item.mobile, "cd-link cd-tel-link") + '</span>' + buildCustomerCopyButton(item.mobile, "핸드폰번호") + '</div>');
  const contactsHTML = contacts.length ? contacts.join("") : '<span class="cd-none">—</span>';
  const addressHTML = item.address ? '<div class="cd-copy-row"><span class="cd-address-text">' + escapeHTML(item.address) + '</span>' + buildCustomerCopyButton(item.address, "주소") + '</div>' : '<span class="cd-none">—</span>';
  const emailHTML = getCustomerDirectoryEmailHTML(item.email);
@@ -3175,7 +3186,7 @@ function buildCustomerDirectoryTelValue(value) {
  segments.forEach(segment => {
   if (segment.type === "phone") {
    const prefix = pendingText.trim();
-   if (prefix) parts.push('<span class="cd-tel-prefix">' + escapeHTML(prefix) + '</span>');
+   if (prefix) parts.push('<span class="cd-tel-prefix' + (/^\(.*\)$/.test(prefix) ? ' cd-phone-note' : '') + '">' + escapeHTML(prefix) + '</span>');
    pendingText = "";
    parts.push('<a class="cd-tel-btn" href="tel:' + segment.digits + '">' + escapeHTML(segment.text) + '</a>');
   } else {
@@ -3183,7 +3194,7 @@ function buildCustomerDirectoryTelValue(value) {
   }
  });
  const tail = pendingText.trim();
- if (tail) parts.push('<span class="cd-tel-prefix">' + escapeHTML(tail) + '</span>');
+ if (tail) parts.push('<span class="cd-tel-prefix' + (/^\(.*\)$/.test(tail) ? ' cd-phone-note' : '') + '">' + escapeHTML(tail) + '</span>');
  if (!parts.length) parts.push('<span class="cd-tel-text">' + escapeHTML(formatted) + '</span>');
  return parts.join("");
 }
