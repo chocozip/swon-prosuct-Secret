@@ -2822,6 +2822,7 @@ function closePaymentHistory(){const o=document.getElementById("phOverlay");if(o
 #urOverlay[hidden]{display:none!important}
 #urOverlay{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px;background:#19243c77;overscroll-behavior:contain}
 #urDialog{display:flex;flex-direction:column;width:min(940px,100%);max-height:min(92dvh,900px);min-width:0;overflow:hidden;background:#fff;color:#293748;border:1px solid #dce3ea;border-radius:10px;box-shadow:0 14px 44px #24354926;font-variant-numeric:tabular-nums}
+#urDialog:focus{outline:none}
 #urDialog :focus-visible{outline:2px solid #456b94;outline-offset:2px}
 .ur-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;padding:14px 18px;background:#fff;border-bottom:1px solid #dce3ea}
 .ur-head-title{min-width:0}
@@ -2862,6 +2863,7 @@ function closePaymentHistory(){const o=document.getElementById("phOverlay");if(o
 .ur-name{display:flex;align-items:center;min-width:0;padding:9px 12px;background:#e8f0fa;color:#293748;font-size:calc(14px * var(--sw-body,1));font-weight:500;line-height:1.3;letter-spacing:-.01em;overflow-wrap:anywhere;border-right:1px solid #d5e0ec}
 .ur-val{display:flex;align-items:center;justify-content:flex-end;padding:9px 14px;background:#fff;color:#1b2540;font-size:calc(15px * var(--sw-body,1));font-weight:700;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ur-val.is-empty{color:#a3aebb;font-weight:400}
+.ur-val.is-blank{color:transparent}
 .ur-row.ur-kind-brand .ur-name{font-weight:800;color:#1b2540;background:#dfe9f6}
 .ur-row.ur-kind-brand .ur-val{font-size:calc(16px * var(--sw-body,1));font-weight:800}
 .ur-row.ur-kind-sub .ur-name{padding-left:20px;font-weight:500;color:#34506b}
@@ -2929,7 +2931,7 @@ function closePaymentHistory(){const o=document.getElementById("phOverlay");if(o
 }
 </style>
 <div id="urOverlay" hidden>
- <section id="urDialog" role="dialog" aria-modal="true" aria-labelledby="urTitle">
+ <section id="urDialog" role="dialog" aria-modal="true" aria-labelledby="urTitle" tabindex="-1">
   <div class="sw-grip ur-grip" aria-hidden="true"></div>
   <header class="ur-head sw-md-head">
    <div class="ur-head-title">
@@ -2960,7 +2962,6 @@ function closePaymentHistory(){const o=document.getElementById("phOverlay");if(o
   <div class="ur-body" id="urBody"></div>
   <footer class="ur-foot">
    <span id="urHint">불러오는 중…</span>
-   <a href="https://docs.google.com/spreadsheets/d/19WlE1Iou4tsuqdb5qACWUheZeX3-F1ccNKs4_IucepQ/edit?gid=100929157#gid=100929157" target="_blank" rel="noopener noreferrer">원본 시트 열기 ↗</a>
   </footer>
  </section>
 </div>
@@ -3100,15 +3101,18 @@ function closePaymentHistory(){const o=document.getElementById("phOverlay");if(o
   if(customerInput) customerInput.placeholder = compact ? "예: 모던, 수완" : "거래처명 입력 (예: 모던, 수완)";
   if(itemInput) itemInput.placeholder = compact ? "예: 3M, 라벨" : "예: 3M, 라벨, SXN, 펜탈";
  }
- function renderHalf(slots, customer, query, filtering){
+ function renderHalf(slots, customer, query, filtering, blankValues){
   let html = '<div class="ur-half"><div class="ur-list">';
   slots.forEach(slot => {
-   const raw = customer && slot.hasColumn ? (customer.values[slot.key] || "") : "";
+   const raw = !blankValues && customer && slot.hasColumn ? (customer.values[slot.key] || "") : "";
    const has = raw !== "";
    const hit = filtering && urKey(slot.label).includes(query);
    const classes = ["ur-row", "ur-kind-" + slot.kind];
    if(filtering) classes.push(hit ? "is-hit" : "is-dim");
-   html += '<div class="' + classes.join(" ") + '"><span class="ur-name">' + escapeHTML(slot.label) + '</span><span class="ur-val' + (has ? "" : " is-empty") + '">' + (has ? escapeHTML(raw) : "—") + '</span></div>';
+   /* 거래처 선택 전(blankValues)에는 표 구조는 그대로 두고 수치 칸만 빈칸으로 둔다. */
+   const valClass = blankValues ? " is-blank" : (has ? "" : " is-empty");
+   const valText = blankValues ? "" : (has ? escapeHTML(raw) : "—");
+   html += '<div class="' + classes.join(" ") + '"><span class="ur-name">' + escapeHTML(slot.label) + '</span><span class="ur-val' + valClass + '">' + valText + '</span></div>';
   });
   html += '</div></div>';
   return html;
@@ -3145,11 +3149,8 @@ function closePaymentHistory(){const o=document.getElementById("phOverlay");if(o
   if(unitRateError){
    notice += '<p class="ur-notice is-error" role="status">최신 데이터를 불러오지 못했습니다. 아래는 마지막으로 불러온 단가표입니다. (' + escapeHTML(unitRateError) + ')</p>';
   }
-  if(!customer){
-   body.innerHTML = notice + '<div class="ur-state"><strong>거래처를 선택해 주세요</strong><span>위 거래처 검색창에 이름을 입력하거나 목록에서 선택하면 해당 거래처의 단가표가 표시됩니다.</span></div>';
-   hint.textContent = "거래처 " + unitRateData.customers.length + "곳 · 품목 " + itemCount + "개 항목";
-   return;
-  }
+  /* 거래처 선택 전에도 표 전체를 그대로 보여 주고 오른쪽 수치 칸만 비워 둔다. */
+  const blankValues = !customer;
   let filtering = false;
   if(query){
    const hits = allSlots.filter(slot => urKey(slot.label).includes(query)).length;
@@ -3158,13 +3159,17 @@ function closePaymentHistory(){const o=document.getElementById("phOverlay");if(o
     hint.textContent = "일치 항목 없음 · 전체 " + itemCount + "개 항목";
    } else {
     filtering = true;
-    hint.textContent = "‘" + unitRateItemQuery + "’ 일치 " + hits + "개 / 전체 " + itemCount + "개 항목";
+    hint.textContent = blankValues && compact
+     ? "‘" + unitRateItemQuery + "’ 일치 " + hits + "개"
+     : "‘" + unitRateItemQuery + "’ 일치 " + hits + "개 / 전체 " + itemCount + "개 항목";
    }
+  } else if(blankValues){
+   hint.textContent = compact ? "거래처 선택 시 단가 표시" : "거래처를 선택하면 단가가 표시됩니다";
   } else {
    hint.textContent = compact ? "전체 " + itemCount + "개 항목" : "전체 " + itemCount + "개 항목 · 품목·브랜드 검색으로 강조할 수 있습니다";
   }
   body.innerHTML = notice +
-   '<div class="ur-sheet"><div class="ur-halves">' + renderHalf(layout.left, customer, query, filtering) + renderHalf(layout.right, customer, query, filtering) + '</div></div>';
+   '<div class="ur-sheet"><div class="ur-halves">' + renderHalf(layout.left, customer, query, filtering, blankValues) + renderHalf(layout.right, customer, query, filtering, blankValues) + '</div></div>';
   body.scrollTop = 0;
  }
 
@@ -3340,9 +3345,14 @@ function closePaymentHistory(){const o=document.getElementById("phOverlay");if(o
 
   requestAnimationFrame(() => {
    if(overlay.hidden) return;
-   const focusTarget = unitRateActiveCustomer ? itemInputEl : customerInputEl;
-   if(focusTarget) focusTarget.focus({preventScroll:true});
-   if(!unitRateActiveCustomer && unitRateData) renderUnitRateCustomerList();
+   /* 팝업을 열자마자 거래처 검색창에 focus를 주면 드롭다운·키보드가 빈 표를 가리므로,
+      거래처가 자동 선택된 경우에만 품목 검색으로 이동하고 아니면 팝업 자체에 focus를 둔다. */
+   if(unitRateActiveCustomer && itemInputEl){
+    itemInputEl.focus({preventScroll:true});
+    return;
+   }
+   const dialog = el("urDialog");
+   if(dialog) dialog.focus({preventScroll:true});
   });
  }
  function closeUnitRateModal(){
