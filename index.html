@@ -994,9 +994,8 @@ body.workspace-open #customerScreen{width:100%;max-width:none;min-width:0;margin
 #customerScreen .cd-contact-text{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 #customerScreen .cd-link{color:#1f4a75;font-weight:600;text-decoration:none;overflow-wrap:anywhere}
 #customerScreen .cd-link:hover{text-decoration:underline}
-#customerScreen .cd-tel-link{padding:0 2px;border-radius:3px;text-decoration:underline;text-decoration-color:#9db6cf;text-underline-offset:2px;white-space:nowrap}
-#customerScreen .cd-tel-link:hover{background:#e5eef8}
-#customerScreen .cd-memo-cell .cd-tel-link,#customerScreen .cd-memo-lines .cd-tel-link{display:inline-block;padding:1px 6px;margin:1px 0;border-radius:4px;background:#eaf1fa;color:#1f4a75;font-weight:700;text-decoration:none;line-height:1.45;white-space:nowrap}
+#customerScreen .cd-tel-link{padding:0;border:none;border-radius:0;background:none;color:#1f3a5c;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+#customerScreen .cd-memo-cell .cd-tel-link,#customerScreen .cd-memo-lines .cd-tel-link{display:inline;padding:0;margin:0;border:none;border-radius:0;background:none;color:#1f3a5c;font-weight:inherit;text-decoration:underline;text-underline-offset:2px;line-height:inherit;white-space:nowrap}
 #customerScreen .cd-copy-row{display:flex;align-items:flex-start;gap:2px;min-width:0}
 #customerScreen .cd-copy-row > span,#customerScreen .cd-address-text{flex:1;min-width:0;overflow-wrap:anywhere}
 #customerScreen .cd-copy-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;min-height:0;padding:0;border:1px solid transparent;border-radius:4px;background:transparent;color:#7c8da1;cursor:pointer;opacity:.55;line-height:1}
@@ -1030,8 +1029,7 @@ body.workspace-open #customerScreen{width:100%;max-width:none;min-width:0;margin
 #customerScreen .cd-tel-val{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;min-width:0;max-width:100%;font-size:calc(13.5px * var(--sw-body,1));line-height:1.35;color:#263142;overflow-wrap:anywhere}
 #customerScreen .cd-tel-prefix{font-size:calc(12px * var(--sw-body,1));font-weight:600;color:#526174;overflow-wrap:anywhere}
 #customerScreen .cd-tel-text{font-size:calc(13px * var(--sw-body,1));color:#263142;overflow-wrap:anywhere}
-#customerScreen .cd-tel-btn{display:inline-flex;align-items:center;justify-content:center;min-height:30px;min-width:0;max-width:100%;padding:3px 10px;border:1px solid #c3d6ea;border-radius:6px;background:#e8eff8;color:#1f3a5c;font-size:calc(13.5px * var(--sw-body,1));font-weight:700;line-height:1.2;text-decoration:none;white-space:nowrap;overflow-wrap:anywhere}
-#customerScreen .cd-tel-btn:active{background:#d7e6f6}
+#customerScreen .cd-tel-btn{display:inline-flex;align-items:center;justify-content:center;min-height:30px;min-width:0;max-width:100%;padding:2px 0;border:none;border-radius:0;background:none;color:#1f3a5c;font-size:calc(13.5px * var(--sw-body,1));font-weight:700;line-height:1.2;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;overflow-wrap:anywhere}
 #customerScreen .cd-row{display:flex;align-items:flex-start;gap:8px;min-width:0;padding:5px 10px;border-bottom:1px solid #e8edf3;font-size:calc(13px * var(--sw-body,1));line-height:1.45;color:#263142}
 #customerScreen .cd-row:last-child{border-bottom:0}
 #customerScreen .cd-row-label{flex:0 0 42px;width:42px;color:#64748b;font-size:calc(11.5px * var(--sw-body,1));font-weight:700;line-height:1.6;letter-spacing:-.01em;white-space:nowrap}
@@ -1057,7 +1055,6 @@ body.workspace-open #customerScreen{width:100%;max-width:none;min-width:0;margin
  #customerScreen .cd-mobile-list{display:block}
  #customerScreen .cd-status{margin-top:6px}
  #customerScreen .cd-toast{bottom:calc(var(--sw-bottom) + 12px);max-width:calc(100vw - 24px);font-size:12.5px}
- #customerScreen .cd-memo-cell .cd-tel-link{display:inline-flex;align-items:center;min-height:30px;padding:3px 8px;margin:2px 0;vertical-align:middle}
 }
 @media(max-width:800px){#workspaceNav .sw-nav-list{grid-template-columns:repeat(7,minmax(0,1fr))}}
 </style>
